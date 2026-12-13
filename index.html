@@ -1,1667 +1,769 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111315">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Español">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>Español en el Coche</title>
-</head><body>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<meta name="theme-color" content="#111317">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Min-Max">
+<title>Min-Max</title>
 <style>
-/* Layout: tek sütun "yol haritası" → kurs → büyük düğmeli araba ekranı. Gece sürüşü için koyu, tek görünüm. */
 :root{
-  --bg:#111315; --surface:#1a1d20; --surface2:#22262a; --line:#30353a;
-  --ink:#f2efe9; --mute:#a3a7ab; --dim:#6c7176;
-  --rojo:#e4573d; --oro:#efb72f; --verde:#4fbf84;
-  --display:"Bricolage Grotesque", ui-rounded, -apple-system, "Segoe UI", sans-serif;
-  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  color-scheme:dark;
+  --bg:#111317; --card:#1b1f26; --card2:#232830; --line:#2e343d;
+  --ink:#ecebe6; --mute:#8d94a0; --amber:#f0b241; --green:#3fb66a; --red:#e0584f; --blue:#4aa3df;
+  --input:#0d0f12;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--ink)}
-body{font:16px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(120px + env(safe-area-inset-bottom,0px))}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-button,select{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer;padding:0}
-button:focus-visible,select:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
-.wrap{max-width:680px;margin:0 auto}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding-block:14px 10px}
-header h1{font:800 22px/1.1 var(--display);margin:0;flex:1;min-width:0;letter-spacing:-.01em;text-wrap:balance}
-.back{width:42px;height:42px;border-radius:12px;background:var(--surface2);font-size:24px;display:grid;place-items:center}
-.stripe{width:26px;height:18px;border-radius:4px;flex:none;background:linear-gradient(var(--rojo) 0 25%,var(--oro) 25% 75%,var(--rojo) 75%)}
-h2{font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:26px 2px 10px}
-.stack{display:flex;flex-direction:column;gap:10px}
-.resume{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:20px;background:#2a1a15;border:1px solid #5a2e22}
-.resume .ic{width:54px;height:54px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;flex:none}
-.resume small{display:block;color:#e8b3a3;font-size:13px}
-.resume b{display:block;font:700 18px/1.25 var(--display);margin-top:2px}
-.course{display:flex;gap:14px;text-align:left;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
-.course .n{width:46px;flex:none;border-radius:13px;display:grid;place-items:center;font:800 24px/1 var(--display);color:#111315}
-.course .txt{flex:1;min-width:0}
-.course b{font:700 19px/1.2 var(--display)}
-.course p{margin:4px 0 10px;color:var(--mute);font-size:14px}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--verde)}
-.meta{margin-top:6px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
-.note{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--mute);font-size:14px}
-.note b{color:var(--ink)}
-.settings{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 14px}
-.set{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.set:first-child{border-top:0}
-.set label{flex:1;font-size:15px}
-.set label small{display:block;color:var(--dim);font-size:12px}
-.set select{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:56%}
-.test{padding:9px 12px;border-radius:10px;background:var(--surface2);font-weight:600;font-size:14px}
-.disc{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.disc-h{display:flex;align-items:center;gap:10px;padding:14px}
-.disc-h b{font:700 18px/1 var(--display);flex:1}
-.disc-h span{font-size:12px;color:var(--mute)}
-.playall{padding:8px 12px;border-radius:11px;background:var(--rojo);color:#fff;font-weight:700;font-size:14px}
-.trk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-top:1px solid var(--line);min-height:60px}
-.trk .num{width:28px;flex:none;text-align:center;color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
-.trk .t{flex:1;min-width:0}
-.trk .t span{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trk .ck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:900;color:#111315}
-.trk .ck.on{background:var(--verde);border-color:var(--verde)}
-.trk.now{background:#2a1d18}.trk.now .num{color:var(--rojo)}
-
-#mini{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:0 max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
-#mini .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:20px;background:#262b2f;border:1px solid #3c4247;box-shadow:0 10px 30px #000a;position:relative;overflow:hidden}
-#mini .info{flex:1;min-width:0;text-align:left}
-#mini b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mini small{color:var(--mute);font-size:12px}
-.pp{width:52px;height:52px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;flex:none;color:#fff}
-#mini .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--oro);width:0;transition:width .3s}
-
-#car{position:fixed;inset:0;z-index:20;background:#0b0c0d;display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(18px,env(safe-area-inset-left,0px))}
-#car .top{display:flex;align-items:center;gap:10px}
-#car .top .where{flex:1;min-width:0;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#car .close{width:48px;height:48px;border-radius:14px;background:var(--surface2);font-size:26px;flex:none}
-#car .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;min-height:0}
-#car .lesson{color:var(--oro);font-weight:700;font-size:15px}
-#car .es{font:800 clamp(30px,8.5vw,46px)/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance;transition:color .2s}
-#car .en{font-size:clamp(19px,5vw,24px);color:var(--mute);text-wrap:balance;transition:color .2s}
-#car .es.speaking{color:var(--oro)} #car .en.speaking{color:var(--ink)}
-#car .count{color:var(--dim);font-variant-numeric:tabular-nums;font-size:14px}
-.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.dots i.d{background:var(--verde)} .dots i.c{background:var(--oro)}
-#car .ctrls{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px;align-items:center}
-#car .ctrls button{height:100px;border-radius:24px;background:var(--surface2);display:grid;place-items:center;color:var(--ink)}
-#car .ctrls button span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
-#car .ctrls .big{height:132px;background:var(--rojo);color:#fff}
-#car .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-#car .row2 button{height:60px;border-radius:18px;background:var(--surface);font-weight:700;font-size:16px}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90vw;text-align:center}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;font-size:16px}
+body{padding-bottom:120px}
+h1,h2,h3,.disp{font-family:"Avenir Next Condensed","SF Pro Display",-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
+.top{position:sticky;top:0;z-index:5;background:rgba(17,19,23,.92);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.top h1{font-size:24px;flex:1}
+.top .sub{font-size:12px;color:var(--mute);font-weight:400;display:block;font-family:-apple-system,system-ui}
+.ib{background:none;border:0;color:var(--ink);font-size:22px;padding:6px 8px;border-radius:8px}
+.ib:active{background:var(--card2)}
+main{padding:12px 14px}
+.weekh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.weekh b{color:var(--ink);font-size:14px}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--card2);color:var(--amber);letter-spacing:.04em}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row.done{border-color:rgba(63,182,106,.6);background:linear-gradient(90deg,rgba(63,182,106,.18),var(--card) 60%)}
+.row .chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;color:#0b0f0c}
+.row.done .chk{background:var(--green);border-color:var(--green)}
+.row .nm{flex:1}
+.row .nm .t{font-size:17px;font-weight:600}
+.row .nm .d{font-size:12px;color:var(--mute);margin-top:2px}
+.row .nm .d .ok{color:var(--green)}
+.row .arrow{color:var(--mute)}
+.stat{display:flex;gap:10px;margin:4px 0 6px}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .n{font-size:22px;font-family:"Avenir Next Condensed",system-ui;font-weight:700}
+.stat .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.bar{height:4px;background:var(--card2);border-radius:2px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--green)}
+/* diyet */
+.note{font-size:13px;line-height:1.35;padding:9px 12px;border-radius:8px;margin-bottom:8px;background:var(--card2);border-left:3px solid var(--mute)}
+.note.amber{border-left-color:var(--amber)} .note.red{border-left-color:var(--red)} .note.blue{border-left-color:var(--blue)} .note.green{border-left-color:var(--green)}
+.sc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.sc .h{font-family:"Avenir Next Condensed",system-ui;font-size:19px;font-weight:700}
+.sc .m{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.4}
+.sc.green{border-left-color:var(--green)} .sc.green .h{color:var(--green)}
+.sc.amber{border-left-color:var(--amber)} .sc.amber .h{color:var(--amber)}
+.sc.red{border-left-color:var(--red)} .sc.red .h{color:var(--red)}
+.sc.blue{border-left-color:var(--blue)} .sc.blue .h{color:var(--blue)}
+/* session */
+.banner{background:var(--card2);border-left:3px solid var(--amber);padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px;color:var(--ink)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.ex .num{font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+select.exsel{width:100%;margin-top:4px;font-size:18px;font-weight:700;background:transparent;color:var(--ink);border:0;border-bottom:1px dashed var(--line);padding:4px 0;font-family:"Avenir Next Condensed",system-ui;appearance:none;-webkit-appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12px;background:var(--card2);padding:4px 8px;border-radius:6px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:600}
+.chip.tech{color:var(--amber);border:1px solid rgba(240,178,65,.4);background:transparent}
+.hint{font-size:13px;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--input);border:1px solid var(--line)}
+.hint .k{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px}
+.hint.s{border-color:rgba(240,178,65,.45)}
+.hint.s .v{color:var(--amber);font-weight:700;font-size:16px}
+.wu{display:flex;gap:6px;flex-wrap:wrap}
+.wu span{background:var(--card2);padding:4px 8px;border-radius:6px;font-size:13px}
+.wu span b{color:var(--amber)}
+.sets{margin-top:8px}
+.set{display:grid;grid-template-columns:52px 1fr 1fr 48px;gap:8px;align-items:center;margin-bottom:8px}
+.set .lab{font-size:12px;color:var(--mute)}
+.set .lab b{display:block;color:var(--ink);font-size:14px}
+input[type=number],input[type=date],input[type=text]{width:100%;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 8px;font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+input:focus{outline:none;border-color:var(--amber)}
+.set .rir{font-size:12px;color:var(--mute);text-align:center}
+.set .rir b{display:block;color:var(--ink);font-size:15px}
+.exfoot{display:flex;gap:8px;margin-top:6px;align-items:center}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;color:var(--ink);background:var(--card2)}
+.btn.am{background:var(--amber);color:#1a1200}
+.btn.gr{background:var(--green);color:#06150b}
+.btn.rd{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn:active{filter:brightness(.85)}
+.btn.full{width:100%;padding:14px;font-size:17px}
+details summary{color:var(--mute);font-size:13px;cursor:pointer;list-style:none;padding:4px 0}
+details summary::-webkit-details-marker{display:none}
+details p{font-size:13px;margin:4px 0 0;color:var(--ink);line-height:1.4}
+.donebox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:6px}
+.donebox.on{border-color:var(--green)}
+.donebox label{font-size:12px;color:var(--mute);display:block;margin-bottom:6px}
+/* timer */
+#timer{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0b0d10;border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);display:none;align-items:center;gap:10px}
+#timer.on{display:flex}
+#timer .tm{font-family:"Avenir Next Condensed",system-ui;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;min-width:110px;line-height:1}
+#timer .tm.fin{color:var(--green)}
+#timer .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+#timer .ring{flex:1;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+#timer .ring i{display:block;height:100%;background:var(--amber);width:100%}
+#timer .ctl{display:flex;gap:6px}
+#timer .ctl button{background:var(--card2);color:var(--ink);border:0;border-radius:8px;width:44px;height:40px;font-size:15px;font-weight:600}
+/* settings */
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.fld input{text-align:left}
+.days{display:flex;gap:6px}
+.days button{flex:1;padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:14px}
+.days button.on{background:var(--amber);color:#1a1200;border-color:var(--amber);font-weight:700}
+.sm{font-size:12px;color:var(--mute);line-height:1.4}
+.hid{display:none}
+.cbs{display:flex;flex-direction:column;gap:8px}
+.cb{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px}
+.cb.on{border-color:var(--green)}
+.cb .sq{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#06150b;font-weight:700;flex-shrink:0}
+.cb.on .sq{background:var(--green);border-color:var(--green)}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px}
+.mrow .l{color:var(--ink)}
+.mrow .v{color:var(--mute)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tgrid div span{display:block;font-size:11px;color:var(--mute);margin-bottom:4px}
+table.rt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.rt th{text-align:left;color:var(--mute);font-weight:600;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+table.rt td{padding:6px 4px;border-bottom:1px solid var(--line)}
+table.rt tr:last-child td{border-bottom:0}
+/* menu */
+#menu{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8;display:none}
+#menu.on{display:block}
+#menu .panel{position:absolute;top:calc(env(safe-area-inset-top) + 54px);right:14px;left:14px;max-width:280px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#menu .item{padding:14px 16px;font-size:16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+#menu .item:last-child{border-bottom:0}
+#menu .item:active{background:var(--card2)}
 </style>
-
-<div class="wrap">
-  <header id="hdr"></header>
-  <main id="app"></main>
-</div>
-
-<div id="mini" hidden><button class="in" id="miniOpen"><span class="info"><b id="miniT"></b><small id="miniS"></small></span><span class="pp" id="miniPP" role="button" aria-label="Oynat veya duraklat"></span><span class="prog" id="miniProg"></span></button></div>
-
-<div id="car" hidden>
-  <div class="top"><button class="close" id="carClose" aria-label="Kapat">⌄</button><div class="where" id="cWhere"></div></div>
-  <div class="stage">
-    <div class="lesson" id="cLesson"></div>
-    <div class="es" id="cEs"></div>
-    <div class="en" id="cEn"></div>
-    <div class="dots" id="cDots"></div>
-  </div>
-  <div class="ctrls">
-    <button id="bPrev" aria-label="Önceki cümle"></button>
-    <button id="bPlay" class="big" aria-label="Oynat veya duraklat"></button>
-    <button id="bNext" aria-label="Sonraki cümle"></button>
-  </div>
-  <div class="row2">
-    <button id="bPrevT">⏮ Önceki bölüm</button>
-    <button id="bNextT">Sonraki bölüm ⏭</button>
+</head>
+<body>
+<div id="app"></div>
+<div id="timer">
+  <div><div class="lbl" id="tlbl">Dinlenme</div><div class="tm" id="tm">0:00</div></div>
+  <div class="ring"><i id="tring"></i></div>
+  <div class="ctl">
+    <button onclick="T.adj(-15)">−15</button>
+    <button onclick="T.adj(15)">+15</button>
+    <button onclick="T.toggle()" id="tpp">II</button>
+    <button onclick="T.stop()">✕</button>
   </div>
 </div>
-
+<div id="menu" onclick="if(event.target===this) M.close()">
+  <div class="panel">
+    <div class="item" onclick="M.go('home')">🏠 Antrenmanlar</div>
+    <div class="item" onclick="M.go('diet')">🎯 Diyet</div>
+    <div class="item" onclick="M.go('progress')">📈 İlerleme</div>
+    <div class="item" onclick="M.go('rules')">ⓘ Kurallar</div>
+    <div class="item" onclick="M.go('set')">⚙︎ Ayarlar</div>
+  </div>
+</div>
 <script>
-const RAW = `@ foundation | Foundation | 1 | Temel kurs: sıfırdan konuşmaya. Michel Thomas Foundation sırasını izler.
-# CD 1
-## -ible / -able kelimeleri
-posible = possible
-Es posible. = It is possible.
-Es terrible. = It is terrible.
-Es probable. = It is probable.
-Es aceptable. = It is acceptable.
-Es increíble. = It is incredible.
-## para mí, para usted, no es
-Es para mí. = It is for me.
-Es para usted. = It is for you.
-No es para usted. = It is not for you.
-No es posible para mí. = It is not possible for me.
-No es para mí, es para usted. = It is not for me, it is for you.
-Es aceptable para usted. = It is acceptable for you.
-## Soru tonlaması, ¿por qué?, así
-¿Es posible? = Is it possible?
-¿No es posible? = Isn't it possible?
-¿Por qué? = Why?
-porque = because
-Es así. = It is like that.
-No es así. = It is not like that.
-¿Por qué no es posible así? = Why isn't it possible like that?
-Lo siento, pero no es así. = I'm sorry, but it's not like that.
-## -ente / -ante, muy bueno
-importante = important
-diferente = different
-Es muy importante. = It is very important.
-Es muy bueno. = It is very good.
-No es muy diferente así. = It is not very different that way.
-Es un restaurante muy bueno. = It is a very good restaurant.
-## tengo, quiero, necesito
-tengo = I have
-Lo tengo. = I have it.
-No lo quiero. = I don't want it.
-Lo necesito ahora. = I need it now.
-Lo quiero pero no lo necesito. = I want it but I don't need it.
-No lo tengo ahora. = I don't have it now.
-## tiene, ¿qué?
-¿Qué tiene? = What do you have?
-¿Lo tiene? = Do you have it?
-No lo tiene. = You don't have it.
-¿Qué tiene para mí? = What do you have for me?
-Es urgente. Lo necesito ahora. = It's urgent. I need it now.
-¿Por qué no lo tiene para mí? = Why don't you have it for me?
-## quiere, saber
-¿Qué quiere? = What do you want?
-¿Lo quiere así? = Do you want it like that?
-Quiero saber. = I want to know.
-No quiero saber. = I don't want to know.
-Quiero saber por qué. = I want to know why.
-¿Por qué no lo quiere? = Why don't you want it?
-## puedo, hacer, comer
-puedo = I can
-¿Puede hacerlo? = Can you do it?
-Quiero comer algo. = I want to eat something.
-Tengo hambre. = I am hungry.
-¿Tiene hambre? = Are you hungry?
-¿Qué quiere comer ahora? = What do you want to eat now?
-## -ario kelimeleri, y
-necesario = necessary
-No es necesario. = It is not necessary.
-Al contrario. = On the contrary.
-Es necesario y es importante. = It is necessary and it is important.
-No es necesario para mí ahora. = It is not necessary for me now.
-## ver, verlo
-ver = to see
-Quiero verlo. = I want to see it.
-No puedo verlo. = I can't see it.
-¿Puede verlo? = Can you see it?
-¿Quiere hacerlo ahora? = Do you want to do it now?
-No puedo hacerlo así. = I can't do it that way.
-## -encia / -ancia, esta noche
-la diferencia = the difference
-una preferencia = a preference
-¿Qué diferencia? = What difference?
-¿Tiene una preferencia? = Do you have a preference?
-Es para esta noche. = It is for tonight.
-No es importante esta noche. = It's not important tonight.
-## ¿dónde?, cenar, -ción
-¿Dónde? = Where?
-¿Dónde quiere cenar? = Where do you want to have dinner?
-una reservación = a reservation
-la situación = the situation
-¿Tiene una reservación? = Do you have a reservation?
-¿Dónde quiere comer esta noche? = Where do you want to eat tonight?
-# CD 2
-## -ación, de, tipo
-la confirmación = the confirmation
-la información = the information
-¿Qué tipo de restaurante? = What kind of restaurant?
-la confirmación de la reservación = the confirmation of the reservation
-¿Qué tipo de información quiere? = What kind of information do you want?
-## traducción, por favor, hoy, dar
-Necesito una traducción. = I need a translation.
-¿Puede hacerlo para mí? = Can you do it for me?
-Por favor. = Please.
-¿Puede hacerlo hoy, por favor? = Can you do it today, please?
-¿Puede dar una explicación? = Can you give an explanation?
-## İsimden fiil: -ar
-formar = to form
-confirmar = to confirm
-hablar = to speak
-salir = to leave
-Quiero confirmar la reservación. = I want to confirm the reservation.
-Quiero hablar. = I want to speak.
-## aquí; verle, verlos, verme
-aquí = here
-Quiero verle. = I want to see you.
-Quiero verlos. = I want to see them.
-¿Puede verme? = Can you see me?
-¿Puede hacerlo aquí? = Can you do it here?
-## comprender, decir, comprar
-¿Puede comprenderme? = Can you understand me?
-¿Puede decirme? = Can you tell me?
-Quiero comprar algo. = I want to buy something.
-¿Por qué no quiere comprarlo? = Why don't you want to buy it?
-¿Por qué no puede decirme ahora? = Why can't you tell me now?
-## caro, tengo que, salir, pronto
-Es muy caro. = It is very expensive.
-Tengo que hacerlo. = I have to do it.
-Tengo que salir pronto. = I have to leave soon.
-Tiene que comprarlo. = You have to buy it.
-¿Cuándo tiene que salir? = When do you have to leave?
-## -ico; la situación política
-lógico = logical
-práctico = practical
-No es lógico pero es práctico. = It's not logical but it's practical.
-la situación económica = the economic situation
-¿Qué piensa de la situación política? = What do you think of the political situation?
-## ¿cuánto?, si, estoy
-¿Cuánto es? = How much is it?
-si no es muy caro = if it is not very expensive
-Estoy ocupado. = I am busy.
-Estoy cansada. = I am tired.
-No estoy muy ocupado hoy. = I am not very busy today.
-## está, estar, ¿cómo está?
-¿Cómo está? = How are you?
-¿Dónde está? = Where is it?
-¿Está ocupada ahora? = Are you busy now?
-Buenos días. = Good morning.
-esta casa = this house
-## voy a, más tarde
-Voy a comer. = I am going to eat.
-Voy a comprarlo. = I am going to buy it.
-Es muy tarde. = It is very late.
-Voy a estar aquí más tarde. = I am going to be here later.
-No voy a hacerlo porque es caro. = I'm not going to do it because it's expensive.
-# CD 3
-## llamar, ¿a qué hora?, va a
-Voy a llamarle más tarde. = I am going to call you later.
-¿A qué hora? = At what time?
-¿A qué hora va a llamarme? = What time are you going to call me?
-¿Puede llamarme mañana? = Can you call me tomorrow?
-¿Dónde va a estar? = Where are you going to be?
-## él, ella, usted
-Va a hacerlo. = He is going to do it.
-Ella va a estar aquí pronto. = She is going to be here soon.
-¿Qué quiere él? = What does he want?
-¿Dónde está ella? = Where is she?
-¿Qué tiene usted? = What do you have?
-## listo
-Estoy listo. = I am ready.
-¿Está lista? = Are you ready?
-¿A qué hora va a estar listo? = What time is it going to be ready?
-Quiero saber cuándo va a estar listo. = I want to know when it will be ready.
-## todo, nada, mañana
-Todo está listo. = Everything is ready.
-Nada está listo. = Nothing is ready.
-mañana = tomorrow
-Todo va a estar listo mañana. = Everything will be ready tomorrow.
-No tengo nada. = I have nothing.
-## ser ve estar
-Es posible. = It is possible.
-Está listo. = It is ready.
-Soy profesor. = I am a teacher.
-No sé. = I don't know.
-No sé dónde está. = I don't know where it is.
-## ser/estar örnekleri
-Pablo está enfermo hoy. = Pablo is sick today.
-Ella está bien vestida hoy. = She is well dressed today.
-Soy ingeniero. = I am an engineer.
-Él es listo. = He is clever.
-Ella está lista. = She is ready.
-## confirmar, preparar, aceptar, mucho
-¿Puede preparar la cena? = Can you prepare dinner?
-Quiero aceptar la condición. = I want to accept the condition.
-Muchas gracias. = Thank you very much.
-Lo siento, no puedo aceptarlo. = I'm sorry, I can't accept it.
-## Fiil, sıfat, isim
-la situación = the situation
-importante = important
-preparar = to prepare
-aceptar = to accept
-entender = to understand
-## venir, conmigo
-¿Puede venir conmigo? = Can you come with me?
-con ella = with her
-con usted = with you
-¿Puede hablar español conmigo? = Can you speak Spanish with me?
-¿Puede venir a verlo esta noche? = Can you come to see it tonight?
-## ir, tengo que ir
-ir = to go
-Quiero ir a verlo. = I want to go to see it.
-Tengo que ir. = I have to go.
-Tengo que hablar con usted. = I have to talk with you.
-No puedo ir hoy porque estoy ocupado. = I can't go today because I'm busy.
-# CD 4
-## encontrar
-No puedo encontrarlo. = I can't find it.
-¿Dónde está? No sé. = Where is it? I don't know.
-¿Puede decirme dónde está? = Can you tell me where it is?
-¿Puede ayudarme a encontrarlo? = Can you help me find it?
-## compro, vendo, comprendo
-Lo compro. = I'm buying it.
-No lo vendo. = I'm not selling it.
-Lo comprendo muy bien. = I understand it very well.
-¿Me comprende? = Do you understand me?
-¿Por qué no lo comprende? = Why don't you understand it?
-## escribir, todos los días
-Escribo. = I am writing.
-Escribo todos los días. = I write every day.
-¿Por qué no lo vende? = Why don't you sell it?
-Lo vende. = He is selling it.
-## me gusta, le gusta
-Me gusta. = I like it.
-Me gusta mucho. = I like it a lot.
-No me gusta hacerlo. = I don't like to do it.
-¿Le gusta? = Do you like it?
-Me gusta escribir. = I like to write.
-## sabe, hace, sale, -iendo
-¿Sabe dónde está? = Do you know where it is?
-¿Qué hace hoy? = What are you doing today?
-¿A qué hora sale? = What time are you leaving?
-¿Qué está haciendo? = What are you doing right now?
-Estoy saliendo. = I am leaving right now.
-## dice, lo que, querer decir
-¿Qué dice? = What are you saying?
-No comprendo lo que dice. = I don't understand what you are saying.
-No es lo que quiero. = It's not what I want.
-¿Qué quiere decir? = What do you mean?
-No es lo que quiero decir. = That's not what I mean.
-## İki ray: -ar ve -er/-ir
-hablo = I speak
-Lo preparo. = I'm preparing it.
-Lo acepto. = I accept it.
-¿Habla inglés? = Do you speak English?
-Escribe. = He writes.
-## quién, nadie, todo el mundo
-¿Quién habla español? = Who speaks Spanish?
-Nadie habla inglés aquí. = Nobody speaks English here.
-Todo el mundo lo sabe. = Everybody knows it.
-¿Por qué no habla español conmigo? = Why don't you speak Spanish with me?
-## Onlar: -n
-Hablan. = They speak.
-Comprenden. = They understand.
-Lo hacen. = They are doing it.
-Lo compran. = They are buying it.
-No lo venden. = They are not selling it.
-## Siz (çoğul): -n
-¿Por qué no lo venden? = Why don't you all sell it?
-¿Por qué no lo hacen? = Why don't you all do it?
-¿Hablan español? = Do you all speak Spanish?
-¿Qué quieren? = What do you all want?
-# CD 5
-## Şimdiki zaman tekrarı
-Comprendo. = I understand.
-No comprendo. = I don't understand.
-Quiere. = He wants.
-Puedo. = I can.
-Comprenden. = They understand.
-¿No me comprende? = Don't you understand me?
-## voy, estoy, soy, doy, sé
-voy = I go
-estoy = I am (state)
-soy = I am (identity)
-doy = I give
-sé = I know
-## venden, compran
-No lo compran. = They are not buying it.
-¿Por qué no lo compran? = Why don't you all buy it?
-Lo venden hoy. = They are selling it today.
-## tú; emir kipi
-¿Hablas inglés? = Do you speak English?
-¿Por qué no hablas conmigo? = Why don't you talk with me?
-¡Hable español conmigo! = Speak Spanish with me!
-¿Qué quieres? = What do you want?
-## este, ese, esto
-este libro = this book
-esa mesa = that table
-Quiero ver esto. = I want to see this.
-¡Compre ese libro! = Buy that book!
-¡No lo compre! = Don't buy it!
-## Olumsuz emir
-¡No lo venda! = Don't sell it!
-¡No lo vendas! = Don't sell it! (to a friend)
-¡No lo vendan! = Don't sell it! (to several people)
-No lo compre, no es bueno. = Don't buy it, it's not good.
-## Olumlu emir: zamir sona
-¡Cómprelo! = Buy it!
-¡Tómelo! = Take it!
-¡Cómalo! Es delicioso. = Eat it! It's delicious.
-¡No lo tome! = Don't take it!
-## Biz: -mos
-Hablamos. = We speak.
-Comemos. = We eat.
-Salimos pronto. = We are leaving soon.
-Lo hacemos así. = We do it like this.
-Tenemos tiempo. = We have time.
-## vamos; go-go fiiller
-Vamos a salir. = We are going to leave.
-¿A qué hora vamos a llegar? = What time are we going to arrive?
-Vengo. = I am coming.
-Salgo ahora. = I'm leaving now.
-Lo pongo aquí. = I'm putting it here.
-Supongo. = I suppose.
-## hago, digo, traigo
-Lo hago. = I'm doing it.
-Le digo. = I'm telling you.
-Lo traigo. = I'm bringing it.
-¿Dónde lo pone? = Where are you putting it?
-Lo ponemos aquí. = We are putting it here.
-## ga-ga emir
-¡Venga conmigo! = Come with me!
-¡No salga! = Don't leave!
-¡No lo ponga aquí! = Don't put it here!
-¡Póngalo allí! = Put it there!
-# CD 6
-## Tráigalo, hágalo, dígame
-¡Tráigalo! = Bring it!
-¡Hágalo! = Do it!
-¡Dígame! = Tell me!
-¡No me diga! = You don't say!
-¡Llámeme más tarde! = Call me later!
-¡Llámame! = Call me! (to a friend)
-## e → ie: tener, venir
-Tienen. = They have.
-Viene mañana. = He is coming tomorrow.
-Vienen. = They are coming.
-¿A qué hora comienza? = What time does it start?
-Comienzo ahora. = I'm starting now.
-## empezar, pensar, entender
-Empieza a las ocho. = It starts at eight.
-¿Qué piensa? = What do you think?
-Pienso salir pronto. = I plan to leave soon.
-No lo entiendo. = I don't understand it.
-¿Me entiendes? = Do you understand me?
-## o → ue: poder, volver
-Pueden. = They can.
-No lo encuentro. = I can't find it.
-Recuerdo. = I remember.
-Vuelvo pronto. = I'll be back soon.
-¿A qué hora vuelve? = What time are you coming back?
-## levantarse
-Me levanto. = I get up.
-Nos levantamos temprano. = We get up early.
-¿A qué hora te levantas? = What time do you get up?
-Tengo que levantarme. = I have to get up.
-Se levanta tarde. = He gets up late.
-## quedarse
-Me quedo. = I'm staying.
-No sé cuánto tiempo me quedo. = I don't know how long I'm staying.
-Nos quedamos unos días. = We're staying a few days.
-el problema = the problem
-la mano = the hand
-## hay, gente, todavía
-Hay mucha gente aquí. = There are many people here.
-No hay problema. = No problem.
-Todavía no sé. = I don't know yet.
-un poco más tarde = a little later
-## nos vemos
-Nos vemos mañana. = See you tomorrow.
-¿A qué hora nos vemos? = What time shall we meet?
-Le llamo mañana. = I'll call you tomorrow.
-Lo veo. = I see it.
-## Gelecek zaman: -ré
-Hablaré con él. = I will speak with him.
-Lo compraré. = I will buy it.
-Comeré más tarde. = I will eat later.
-Lo tomaremos. = We will take it.
-Comenzaremos mañana. = We will start tomorrow.
-## esperar, me quedaré
-Esperaré. = I will wait.
-Esperaremos aquí. = We will wait here.
-Me quedaré en casa. = I will stay at home.
-Voy a quedarme. = I am going to stay.
-# CD 7
-## voy a / vamos a / van a
-Vamos a comprarlo. = We are going to buy it.
-Van a llamarme más tarde. = They are going to call me later.
-¿A qué hora vas a llamarme? = What time are you going to call me?
-Vamos a llamarle. = We are going to call you.
-## quedarse pratiği
-Se quedan. = They are staying.
-¿Cuánto tiempo va a quedarse? = How long are you going to stay?
-Todavía no sé cuánto tiempo vamos a quedarnos. = I still don't know how long we'll stay.
-Nos quedaremos. = We will stay.
-## Gelecek: -rá, -rán
-Lo comprará. = He will buy it.
-No lo comprarán. = They won't buy it.
-Estaremos aquí mañana. = We will be here tomorrow.
-No será posible. = It won't be possible.
-Iré a verlo. = I will go to see it.
-## tendré, saldré, haré, diré
-Lo tendré mañana. = I will have it tomorrow.
-Saldremos pronto. = We will leave soon.
-Lo haré. = I will do it.
-Te diré más tarde. = I'll tell you later.
-¿Cuándo me dirá? = When will you tell me?
-## Koşul: -ría
-Sería necesario. = It would be necessary.
-No sería posible así. = It wouldn't be possible like that.
-Lo haría. = I would do it.
-No lo haría así. = I wouldn't do it that way.
-Él no saldría. = He wouldn't leave.
-## me gustaría, mandar
-Me gustaría verle. = I would like to see you.
-Nos gusta. = We like it.
-Me lo manda. = He sends it to me.
-Va a mandármelo mañana. = He's going to send it to me tomorrow.
-## se lo, mandárselo
-Te lo mando. = I'm sending it to you.
-Se lo mando. = I'm sending it to you (formal).
-Voy a mandárselo. = I'm going to send it to him.
-¿Puede mandármelo? = Can you send it to me?
-## quisiera
-Quisiera verlo. = I would like to see it.
-Quisiera un café. = I would like a coffee.
-No será necesario. = It won't be necessary.
-No sería necesario. = It wouldn't be necessary.
-## Geçmiş: he + -ado / -ido
-He hablado. = I have spoken.
-He comido. = I have eaten.
-Hemos vivido aquí. = We have lived here.
-Ha salido. = He has left.
-## he comprado, hecho, dicho
-He comprado algo. = I have bought something.
-Lo hemos comprado. = We have bought it.
-Lo he hecho. = I have done it.
-Me ha dicho. = He has told me.
-¿Dónde lo ha comprado? = Where have you bought it?
-# CD 8
-## esperar, informarme
-Espero. = I am waiting.
-¿Por qué espera? = Why are you waiting?
-Quiero informarme. = I want to find out.
-¿Por qué no espera? = Why don't you wait?
-## le espero, espéreme
-Le espero. = I'm waiting for you.
-Me esperan. = They are waiting for me.
-¡Espere! = Wait!
-¡Espéreme aquí! = Wait for me here!
-Un momentito. = Just a moment.
-## esperemos, estoy esperando
-¿Le esperamos? = Shall we wait for you?
-¡Esperemos! = Let's wait!
-No lo compremos. = Let's not buy it.
-Estoy esperando. = I am waiting right now.
-Lo estoy haciendo. = I am doing it right now.
-## -aba / -ía
-Esperaba. = I was waiting.
-Hablaba. = I was speaking.
-Lo hacía. = I was doing it.
-Comían. = They were eating.
-No entendí lo que decía. = I didn't understand what he was saying.
-## Düz/kesik çizgi geçmiş, está hecho
-Lo hacía todos los días. = He used to do it every day.
-Está hecho. = It is done.
-La cena está preparada. = Dinner is ready.
-He aceptado la condición. = I have accepted the condition.
-## visto, puesto, olvidar, seguro
-Lo he visto. = I have seen it.
-Todavía no lo he visto. = I haven't seen it yet.
-¿Dónde lo has puesto? = Where have you put it?
-No lo olvidaré. = I won't forget it.
-Estoy seguro. = I am sure.
-## dejar, recado, pasar el tiempo, preferir
-He dejado un recado. = I have left a message.
-Hemos pasado mucho tiempo aquí. = We have spent a lot of time here.
-Es una buena idea. = It's a good idea.
-Prefiero quedarme aquí. = I prefer to stay here.
-## tener ganas de
-Tengo ganas de salir. = I feel like going out.
-No tengo ganas de trabajar. = I don't feel like working.
-¿Tienes ganas de comer algo? = Do you feel like eating something?
-## preguntar, para
-Me gustaría preguntarle algo. = I would like to ask you something.
-Le preguntaré más tarde. = I will ask you later.
-Le llamo para saber si puede venir. = I'm calling you to find out if you can come.
-## acabo de, hace
-Acabo de llegar. = I have just arrived.
-Acaba de salir. = He has just left.
-Acaba de salir hace diez minutos. = He just left ten minutes ago.
-Llegué hace dos días. = I arrived two days ago.
-
-@ advanced | Advanced | 2 | Foundation'ın devamı: subjunctive, bütün geçmiş zamanlar, koşul kipleri.
-# CD 1
-## Şimdiki zaman tekrarı, e → ie
-Lo compro. = I'm buying it.
-No lo compro porque es caro. = I'm not buying it because it's expensive.
-Lo entiendo. = I understand it.
-¿Por qué no me entiende? = Why don't you understand me?
-No me entienden. = They don't understand me.
-## -ando / -iendo
-Está preparándolo. = He is preparing it right now.
-Lo está haciendo. = He is doing it right now.
-Está saliendo. = She is leaving right now.
-¿Qué estás comiendo? = What are you eating?
-## decir, empezar
-Me dicen. = They tell me.
-¿Por qué no me dices? = Why don't you tell me?
-Le decimos. = We are telling you.
-¿Por qué no empieza? = Why don't you start?
-Empezamos ahora. = We are starting now.
-## Emir tekrarı
-¡Compre la casa! = Buy the house!
-¡Cómprelo! = Buy it!
-¡No los compres! = Don't buy them!
-¡Llámeme mañana! = Call me tomorrow!
-¡No me llames hoy! = Don't call me today!
-## tengo, digo, vengo, hago
-No lo tenemos. = We don't have it.
-Tengo que verlo. = I have to see it.
-Te digo la verdad. = I'm telling you the truth.
-Viene con nosotros. = She is coming with us.
-¿Qué hace? = What is he doing?
-## saber ile conocer
-¿Lo sabes? = Do you know it?
-Lo sabemos. = We know it.
-Conozco Madrid. = I know Madrid.
-No lo conozco. = I don't know him.
-No la conozco bien. = I don't know her well.
-## Kişiden önce «a»
-¿Conoce a Pedro? = Do you know Pedro?
-Voy a llamar a mi amigo. = I'm going to call my friend.
-Veo a mi hermana. = I see my sister.
-Busco a mi hijo. = I'm looking for my son.
-## salgo, pongo, traigo, oigo
-Salgo mañana. = I'm leaving tomorrow.
-¿Por qué no lo pones aquí? = Why don't you put it here?
-Lo traigo ahora. = I'm bringing it now.
-No oigo nada. = I don't hear anything.
-## ga-ga emir: dígamelo, dígaselo
-¡Dígamelo! = Tell it to me!
-¡No me lo diga! = Don't tell it to me!
-¡Dígaselo! = Tell it to him!
-¡Tráigamelo! = Bring it to me!
-No lo ponga allí. = Don't put it there.
-## tú emri: dímelo, ven, ponlo
-¡Dímelo! = Tell it to me!
-¡Ven conmigo! = Come with me!
-¡Ponlo aquí! = Put it here!
-¡No salgas! = Don't leave!
-¡Hazlo ahora! = Do it now!
-## Subjunctive'e giriş
-Es posible que venga. = It's possible that he may come.
-Espero que esté bien. = I hope she is well.
-Dudo que lo sepa. = I doubt he knows it.
-## es importante que
-Es importante que esté aquí. = It's important that you be here.
-Es importante que me llame. = It's important that you call me.
-No es necesario que me espere. = It's not necessary for you to wait for me.
-Es mejor que salgamos ahora. = It's better that we leave now.
-## esc / est / esp
-estudiar = to study
-escuela = school
-España = Spain
-¡Escríbame! = Write to me!
-Es importante que me escriba. = It's important that you write to me.
-## quiero que…
-Te quiero. = I love you.
-Quiero que me escribas. = I want you to write to me.
-¿Qué quiere que haga? = What do you want me to do?
-Quiero que vengan. = I want them to come.
-## quiero que lo haga
-Quiero que lo haga. = I want you to do it.
-¿Por qué no quiere que se lo diga? = Why don't you want me to tell him?
-Pienso que puede hacerlo. = I think he can do it.
-No pienso que pueda hacerlo. = I don't think he can do it.
-Quiere que se lo mande. = He wants me to send it to him.
-# CD 2
-## Gelecek zaman tekrarı
-Lo compraremos. = We will buy it.
-Le escribiré. = I will write to you.
-Me escribirás. = You will write to me.
-No lo tomarán. = They won't take it.
-## go-go gelecek
-Tendré tiempo. = I will have time.
-Saldremos temprano. = We will leave early.
-Vendrás conmigo. = You will come with me.
-No lo pondré aquí. = I won't put it here.
-Lo venderé. = I will sell it.
-## Geleceği söylemenin 3 yolu
-Le llamaré mañana. = I will call you tomorrow.
-Voy a llamarle mañana. = I'm going to call you tomorrow.
-Le llamo mañana. = I'll call you tomorrow.
-Me quedaré aquí unos días. = I will stay here a few days.
-## diré, haré
-No lo haré. = I won't do it.
-Le diré más tarde por qué. = I'll tell you later why.
-No me dirá. = He won't tell me.
-Lo haremos juntos. = We'll do it together.
-## ¡Haga! / ¡Haz!
-¡Haga una reservación! = Make a reservation!
-¡Haz una reservación! = Make a reservation! (to a friend)
-¡Hazlo! = Do it!
-¡No lo hagas! = Don't do it!
-## Koşul -ría, me gustaría
-Saldría. = I would leave.
-No lo haríamos. = We wouldn't do it.
-No esperaría. = He wouldn't wait.
-Me gustaría verlo. = I would like to see it.
-## he hablado
-He hablado con ella. = I have spoken with her.
-Lo han comprado. = They have bought it.
-Hemos comido bien. = We have eaten well.
-Ha vendido la casa. = He has sold the house.
-## Basit geçmiş: hablé, habló
-Hablé con él. = I spoke with him.
-Lo compré ayer. = I bought it yesterday.
-Lo tomé. = I took it.
-Ella habló conmigo. = She spoke with me.
-Vendí el coche. = I sold the car.
-Salió temprano. = She left early.
-## ayer, anoche
-Le llamé ayer. = I called you yesterday.
-Me llamó anoche. = He called me last night.
-¿A qué hora salió? = What time did you leave?
-¿Por qué no comió? = Why didn't you eat?
-Me escribió. = He wrote to me.
-Lo vi. = I saw it.
-## -aron
-Hablaron. = They spoke.
-Me llamaron. = They called me.
-¿A qué hora llegaron? = What time did you all arrive?
-Lo compraron. = They bought it.
-## hace = önce
-Llegué aquí hace dos horas. = I arrived here two hours ago.
-Lo compré hace una semana. = I bought it a week ago.
-Me llamó hace cinco minutos. = He called me five minutes ago.
-## -ieron, me quedé
-Salieron. = They left.
-No comieron. = They didn't eat.
-Me escribieron. = They wrote to me.
-Me quedé en casa. = I stayed at home.
-Se quedaron. = They stayed.
-## -aste / -iste
-¿A qué hora me llamaste? = What time did you call me?
-¿Por qué no me llamaste? = Why didn't you call me?
-¿A qué hora saliste? = What time did you leave?
-¿Por qué no lo vendiste? = Why didn't you sell it?
-## Biz geçmişi: -amos / -imos
-Llegamos ayer. = We arrived yesterday.
-Salimos tarde. = We left late.
-Vendimos la casa. = We sold the house.
-Comimos en casa. = We ate at home.
-## hice, dije, puse
-Lo hice. = I did it.
-No lo hizo. = He didn't do it.
-Le dije. = I told you.
-Me dijo que no lo hizo. = He told me he didn't do it.
-¿Dónde lo puso? = Where did you put it?
-## pude, quise, vine, tuve, estuve
-No pude hacerlo. = I couldn't do it.
-Lo quise. = I wanted it.
-Vino con vino. = He came with wine.
-Tuve un problema. = I had a problem.
-Estuve en Madrid. = I was in Madrid.
-# CD 3
-## pudieron, dijeron
-Pudieron hacerlo. = They were able to do it.
-Me dijeron. = They told me.
-Vinieron conmigo. = They came with me.
-No lo quisimos. = We didn't want it.
-## Dalış geçmişi tekrarı
-Lo he comprado. = I have bought it.
-¿Dónde lo has comprado? = Where have you bought it?
-No lo ha vendido. = He hasn't sold it.
-¿Dónde lo compró? = Where did you buy it?
-## compraría
-Lo compraría. = He would buy it.
-No lo comprarían. = They wouldn't buy it.
-No lo comprarías. = You wouldn't buy it.
-No lo compraríamos. = We wouldn't buy it.
-## saldría, pondría
-No saldrá. = He won't leave.
-No saldría. = He wouldn't leave.
-Lo pondría aquí. = I would put it here.
-No vendría con nosotros. = He wouldn't come with us.
-## haría, diría
-No lo haríamos. = We wouldn't do it.
-No me diría. = He wouldn't tell me.
-Lo tendré para usted. = I will have it for you.
-¿Qué harías? = What would you do?
-## iré, iría
-Voy a hacerlo. = I am going to do it.
-Iré a verlo. = I will go to see it.
-No iría. = I wouldn't go.
-No iríamos. = We wouldn't go.
-## podré, podría
-Podré hacerlo. = I will be able to do it.
-No podrá hacerlo. = He won't be able to do it.
-No podría hacerlo. = He wouldn't be able to do it.
-## ¿puede? ile ¿podría?
-¿Puede decirme dónde está? = Can you tell me where it is?
-¿Podría decirme dónde está? = Could you tell me where it is?
-¿Podría esperarme? = Could you wait for me?
-¿Podría venir conmigo? = Could you come with me?
-## deber
-Debo hacerlo ahora. = I must do it now.
-¿Cuánto le debo? = How much do I owe you?
-Deberías decirme. = You should tell me.
-Tendría que hacerlo. = I would have to do it.
-## habría vendido
-Lo he vendido. = I have sold it.
-Lo habría vendido. = I would have sold it.
-No lo habría vendido. = I wouldn't have sold it.
-## hecho, dicho, visto
-hecho en España = made in Spain
-No lo he hecho. = I haven't done it.
-Le habría dicho. = I would have told you.
-No lo he visto. = I haven't seen it.
-Habría sido posible. = It would have been possible.
-## -aba / -ía tekrarı
-Hablaban. = They were speaking.
-Me decían. = They were telling me.
-Lo hacíamos. = We were doing it.
-Vendían flores. = They used to sell flowers.
-## iba a
-Iba a hacerlo. = I was going to do it.
-Iba a estar aquí. = He was going to be here.
-No me dijo que iba a llegar hoy. = You didn't tell me you were going to arrive today.
-Le habría esperado. = I would have waited for you.
-## me dijo, dijiste
-Me dijo. = He told me.
-No me dijo. = You didn't tell me.
-No me dijiste. = You didn't tell me. (to a friend)
-## tuve, estuve
-Tuve que salir. = I had to leave.
-Estuve enfermo. = I was sick.
-Hubo un problema. = There was a problem.
-## hicieron, tuvieron, dijimos
-Lo hicieron. = They did it.
-Tuvimos suerte. = We were lucky.
-Le dijimos. = We told you.
-No me dijiste que ibas a llegar hoy. = You didn't tell me you were going to arrive today.
-## esperaba
-Le esperaba. = I was waiting for you.
-Te esperaba. = I was waiting for you. (to a friend)
-Me esperaba. = He was waiting for me.
-Lo hacía todos los días. = He did it every day.
-## hizo ile hacía
-Lo hizo esta mañana. = He did it this morning.
-Me decía. = He used to tell me.
-Lo puso aquí. = He put it here.
-Lo ponía aquí todos los días. = He put it here every day.
-## supe, fui
-Lo supe ayer. = I found out yesterday.
-Fui a verlo anoche. = I went to see it last night.
-Fue a verlo. = He went to see it.
-Fuimos juntos. = We went together.
-## fue / era
-Fue posible. = It was possible.
-Era muy interesante. = It was very interesting.
-Fue un buen día. = It was a good day.
-## sabía, tenía, estaba
-No lo sabía. = I didn't know it.
-No sabía que iba a llegar hoy. = I didn't know you were going to arrive today.
-No tenía tiempo. = I didn't have time.
-Estaba muy ocupado. = I was very busy.
-## quise, quería, querría
-Quería hacerlo. = I wanted to do it.
-Quise hacerlo. = I tried to do it.
-Querría verlo. = I would want to see it.
-# CD 4
-## querría ile quisiera
-Quiso hacerlo. = He wanted to do it.
-Quisieron hacerlo. = They wanted to do it.
-Quisiera un café, por favor. = I'd like a coffee, please.
-## quisiera, me gustaría
-Me gustaría hacerlo. = I would like to do it.
-Quisiera hacerlo. = I would like to do it.
-Me gustaría ir contigo. = I'd like to go with you.
-## podría
-Podría hacerlo. = I could do it.
-¿Podría ayudarme? = Could you help me?
-Puede pasar. = You may come in.
-## tener que / no es necesario que
-Tiene que esperar aquí. = You have to wait here.
-No es necesario que espere. = You don't have to wait.
-No necesitas esperar. = You don't need to wait.
-## podría ile pude
-Quería verlo. = I wanted to see it.
-No pude verlo. = I couldn't see it.
-No podía hacerlo. = I wasn't able to do it.
-¿Podría decirme? = Could you tell me?
-## si supiera, si tuviera
-Si supiera, le diría. = If I knew, I would tell you.
-Si tuviera tiempo, lo haría. = If I had time, I would do it.
-Si estuviera allí, le ayudaría. = If I were there, I would help you.
-## si lo hubiera sabido
-Lo había vendido. = I had sold it.
-Si lo hubiera visto, lo habría comprado. = If I had seen it, I would have bought it.
-Si lo hubiera sabido, le habría dicho. = If I had known it, I would have told you.
-## hiciera
-Si lo hiciera = If I did it
-Si yo lo supiera, le diría. = If I knew it, I would tell you.
-Quería que lo hiciera. = He wanted me to do it.
-## would / would have
-Lo haría. = I would do it.
-Lo compraría. = I would buy it.
-Lo habría comprado. = I would have bought it.
-## compraba, hubiera comprado
-Lo compraba. = I was buying it.
-Lo han vendido. = They have sold it.
-Si lo vendiera = If I sold it
-Si hubiera estado allí anoche = If I had been there last night
-Lo hubiera comprado. = I might have bought it.
-## no pienso que venga
-No pienso que venga. = I don't think he'll come.
-No estaba seguro. = I wasn't sure.
-No sabía que viniera. = I didn't know he might come.
-## ojalá
-¡Ojalá! = Let's hope so!
-Ojalá que venga. = Hopefully he'll come.
-Ojalá que haga buen tiempo. = I hope the weather is good.
-## buscar, poder geçmişte
-Lo buscaba. = I was looking for it.
-Lo perdí y no pude encontrarlo. = I lost it and couldn't find it.
-## si me hubiera llamado
-Lo había comprado. = I had bought it.
-Si me hubiera llamado anoche… = If you had called me last night…
-…le habría esperado. = …I would have waited for you.
-## iba, era, veía
-Iba al cine. = I used to go to the cinema.
-Era un niño. = He was a child.
-Lo veía todos los días. = I used to see him every day.
-Habríamos ido a verlo. = We would have gone to see it.
-## lo hubiera hecho
-Si lo hubiera sabido, lo habría hecho. = If I had known it, I would have done it.
-Lo hubiera hecho. = I might have done it.
-No habría podido hacerlo. = I wouldn't have been able to do it.
-## debería, habría podido
-Debería hacerlo. = I should do it.
-Habría debido decirme. = You should have told me.
-Habría podido decirme. = You could have told me.
-Me habría dicho. = He would have told me.
-## Okumaya geçiş
-Leo el periódico. = I read the newspaper.
-Me gusta leer en español. = I like reading in Spanish.
-Poco a poco. = Little by little.
-
-@ builder | Language Builder | 3 | Günlük kalıplar ve deyimler. Masterclass ile aynı konular.
-# Kayıt 1
-## Başlamak ve istemek
-Vamos a empezar. = We are going to start.
-Empecemos. = Let's start.
-Me gusta estar aquí. = I like being here.
-Quiero hacerlo, pero hoy no puedo. = I want to do it, but I can't today.
-Estoy demasiado ocupado. = I'm too busy.
-## Canı istemek: tener ganas
-Tengo ganas de salir. = I feel like going out.
-No tengo ganas de cocinar. = I don't feel like cooking.
-Tengo ganas de ir al cine. = I feel like going to the cinema.
-Ella no tiene ganas de trabajar hoy. = She doesn't feel like working today.
-## Fikir belirtmek
-Me parece que tienes razón. = I think you're right.
-Estoy de acuerdo contigo. = I agree with you.
-No estoy de acuerdo. = I don't agree.
-¿Cuál es tu opinión? = What is your opinion?
-Me interesa mucho. = It interests me a lot.
-## Belki, elbette, göreceğiz
-Vamos a ver. = We'll see.
-No lo creo. = I don't think so.
-Claro que sí. = Of course.
-Seguramente. = Surely.
-Quizás mañana. = Perhaps tomorrow.
-## İhtiyaç: hay que, lo que
-Hay que ir allí. = One has to go there.
-No hay que comprarlo. = There's no need to buy it.
-Es todo lo que necesito. = It's all I need.
-¿Necesita algo más? = Do you need anything else?
-No, gracias, eso es todo. = No, thank you, that's all.
-## Sormak ve öğrenmek
-¿Podría decirme a qué hora abre? = Could you tell me what time it opens?
-Voy a informarme. = I'll find out.
-Lo estoy buscando. = I'm looking for it.
-¿Hay algún mensaje para mí? = Is there any message for me?
-## Fiyat
-¿Cuánto cuesta? = How much does it cost?
-¿Cuál es el precio? = What is the price?
-No vale la pena. = It's not worth it.
-¿Cuánto le debo? = How much do I owe you?
-Está bien así. = It's fine like this.
-## Davet, kabul, ret
-¿Te gustaría venir conmigo? = Would you like to come with me?
-Con mucho gusto. = With pleasure.
-Es una buena idea. = It's a good idea.
-Siento decirte que no puedo ir. = I'm sorry to tell you I can't go.
-Debería descansar un rato. = I should rest for a while.
-## Plan ve niyet
-Pienso salir la semana que viene. = I plan to leave next week.
-Espero volver pronto. = I hope to come back soon.
-No tengo la intención de comprarlo. = I don't intend to buy it.
-No tengo tiempo de hacerlo. = I don't have time to do it.
-## ¿Abro la ventana?, iba a
-¿Abro la ventana? = Shall I open the window?
-¿Cierro la puerta? = Shall I close the door?
-¿Le espero? = Shall I wait for you?
-Iba a llamarte. = I was going to call you.
-No sabía que ibas a venir. = I didn't know you were going to come.
-# Kayıt 2
-## ¿Qué hay?, la primera vez
-¿Qué hay para comer? = What is there to eat?
-¿Puedo ofrecerte algo para beber? = Can I offer you something to drink?
-Es la primera vez. = It's the first time.
-la próxima vez = next time
-muchas veces = many times
-## acabo de, volver
-Acabo de verlo. = I have just seen it.
-Acabo de llegar hace dos días. = I just arrived two days ago.
-Va a volver más tarde. = She'll come back later.
-Prefiero quedarme aquí. = I'd rather stay here.
-## hace … que
-Hace diez minutos que te espero. = I've been waiting for you for ten minutes.
-¿Cuánto tiempo hace que vive aquí? = How long have you lived here?
-Hace un año que estudio español. = I've been studying Spanish for a year.
-## dejar
-Me gustaría dejar un mensaje. = I'd like to leave a message.
-Dejé la llave en casa. = I left the key at home.
-¿Puede dejarme trabajar? = Can you let me work?
-## Se puede, ¿cómo se dice?
-¿Cómo se dice en español? = How do you say it in Spanish?
-¿Cómo se escribe? = How do you spell it?
-¿Se puede entrar? = May one come in?
-Aquí se habla español. = Spanish is spoken here.
-## Yol ve araba
-¿Está lejos de aquí? = Is it far from here?
-Está cerca. Se puede ir a pie. = It's close. You can walk.
-Quisiera alquilar un coche. = I'd like to rent a car.
-¿Cuánto es por día? = How much is it per day?
-## Duygular
-Estoy enfadado. = I'm angry.
-Me preocupa mucho. = It worries me a lot.
-Estoy aburrido. = I'm bored.
-No me sorprende. = It doesn't surprise me.
-## Sıcak, aç, susamış
-Hace calor hoy. = It's hot today.
-Tengo frío. = I'm cold.
-Tengo hambre. = I'm hungry.
-Tengo sed. = I'm thirsty.
-No puedo soportar el calor. = I can't stand the heat.
-## mismo; bana getir
-Quiero lo mismo. = I want the same.
-No es lo mismo. = It's not the same.
-¿Puede traérmelo? = Can you bring it to me?
-¿Puede mostrármelo? = Can you show it to me?
-## saber ile conocer, «a»
-Sé dónde está. = I know where it is.
-Conozco la ciudad. = I know the city.
-Conozco a esta señora. = I know this lady.
-Suele venir aquí. = He usually comes here.
-## hay, había, habrá
-Hay mucha gente. = There are many people.
-Había mucho ruido. = There was a lot of noise.
-Habrá menos gente mañana. = There will be fewer people tomorrow.
-## Vedalaşma
-¿A qué hora nos vemos? = What time shall we meet?
-Nos vemos mañana a la misma hora. = See you tomorrow at the same time.
-¡Buena suerte! = Good luck!
-¡Buen viaje! = Have a good trip!
-Hasta luego. = See you later.
-
-@ vocabulary | Vocabulary | 4 | Kelime hazinesi: İngilizceden İspanyolcaya dönüşüm kuralları, fiiller, günlük ifadeler.
-# CD 1
-## -ible → -ible
-posible = possible
-horrible = horrible
-terrible = terrible
-visible = visible
-Es imposible. = It's impossible.
-## -able → -able
-probable = probable
-aceptable = acceptable
-confortable = comfortable
-Es muy probable. = It's very probable.
-## -ar fiilinden -able
-dudar → dudable = to doubt → doubtful
-soportar → soportable = to bear → bearable
-tolerar → tolerable = to tolerate → tolerable
-El calor no es soportable. = The heat is not bearable.
-## in- ile olumsuz
-evitable → inevitable = avoidable → unavoidable
-tolerable → intolerable = tolerable → intolerable
-útil → inútil = useful → useless
-Es inevitable. = It's unavoidable.
-## Küçültme eki -ito
-hijo → hijito = son → little son
-casa → casita = house → little house
-Un momentito. = Just a moment.
-Juan → Juanito = John → Johnny
-## -er / -ir fiilinden -ible
-creer → creíble = to believe → believable
-vender → vendible = to sell → sellable
-flexible = flexible
-compatible = compatible
-## -ant → -ante
-importante = important
-elegante = elegant
-participante = participant
-Es una situación alarmante. = It's an alarming situation.
-## -ent → -ente
-diferente = different
-evidente = evident
-inteligente = intelligent
-competente = competent
-## -tion → -ción
-la condición = the condition
-la atención = the attention
-la nación = the nation
-la solución = the solution
-## -sion → -sión
-la impresión = the impression
-la decisión = the decision
-la misión = the mission
-la televisión = the television
-## -ence → -encia
-la influencia = the influence
-la diferencia = the difference
-la paciencia = the patience
-la experiencia = the experience
-## Dişil görünen eril kelimeler
-el problema = the problem
-el mapa = the map
-el clima = the climate
-el sistema = the system
-el idioma = the language
-# CD 2
-## -ance → -ancia
-la importancia = the importance
-la elegancia = the elegance
-la distancia = the distance
-la tolerancia = the tolerance
-## -ly → -mente
-naturalmente = naturally
-personalmente = personally
-exactamente = exactly
-realmente = actually
-## -ary → -ario
-el vocabulario = the vocabulary
-necesario = necessary
-el diccionario = the dictionary
-ordinario = ordinary
-## -ive → -ivo
-exclusivo = exclusive
-positivo = positive
-creativo = creative
-negativo = negative
-## -ute → -uto, -ous → -oso
-absoluto = absolute
-el instituto = the institute
-famoso = famous
-delicioso = delicious
-## -ical → -ico
-práctico = practical
-político = political
-básico = basic
-mágico = magic
-## -ent → -ento, -ic → -ico
-el talento = the talent
-el momento = the moment
-honesto = honest
-dramático = dramatic
-automático = automatic
-## -ure → -ura
-la temperatura = the temperature
-la cultura = the culture
-la literatura = the literature
-la aventura = the adventure
-## -tude → -tud
-la actitud = the attitude
-la gratitud = the gratitude
-la altitud = the altitude
-la multitud = the crowd
-## -ity → -dad
-la posibilidad = the possibility
-la universidad = the university
-la ciudad = the city
-la libertad = the liberty
-## -ist → -ista
-el artista = the artist
-el dentista = the dentist
-el turista = the tourist
-optimista = optimist
-## -y → -ía
-la filosofía = the philosophy
-la geografía = the geography
-la economía = the economy
-la energía = the energy
-## -ine → -ina
-la gasolina = the gasoline
-la medicina = the medicine
-la disciplina = the discipline
-la oficina = the office
-## -id → -ido
-sólido = solid
-válido = valid
-rápido = rapid
-tímido = timid
-## -ism → -ismo, -ure → -uro
-el turismo = the tourism
-el optimismo = the optimism
-el futuro = the future
-seguro = sure
-## Düzenli -ar fiilleri
-usar = to use
-evitar = to avoid
-mencionar = to mention
-gastar = to spend
-No quiero gastar mucho. = I don't want to spend much.
-## gustar, debería, -aba
-Nos gusta viajar. = We like to travel.
-Deberías estudiar más. = You should study more.
-Ganaba mucho dinero. = He used to earn a lot of money.
-# CD 3
-## -tion kelimesinden fiil
-invitación → invitar = invitation → to invite
-justificación → justificar = justification → to justify
-Te invito a cenar. = I invite you to dinner.
-Quiero estudiar español. = I want to study Spanish.
-## si fuera…
-Si fuera rico, viajaría por el mundo. = If I were rich, I would travel around the world.
-Si fuera más joven, estudiaría música. = If I were younger, I would study music.
-## limpiar, besar, prestar
-Tengo que limpiar la casa. = I have to clean the house.
-¿Me prestas tu libro? = Will you lend me your book?
-¡No lo toque! = Don't touch it!
-## Düzenli -er / -ir
-Bebo agua. = I drink water.
-Aprendo español. = I'm learning Spanish.
-¿Puede responder? = Can you answer?
-## Dönüşlü fiiller
-Me despierto temprano. = I wake up early.
-Me visto rápido. = I get dressed quickly.
-Se casaron el año pasado. = They got married last year.
-Me di cuenta. = I realized.
-Se come bien aquí. = One eats well here.
-## Edilgen «se»
-El museo se abre a las diez. = The museum opens at ten.
-Se venden casas. = Houses for sale.
-## prometer, llover, ofrecer
-Te lo prometo. = I promise you.
-Va a llover. = It's going to rain.
-Nos ofrecen un descuento. = They offer us a discount.
-## deber, valer, sino
-Debes descansar. = You should rest.
-Vale la pena. = It's worth it.
-No es caro sino barato. = It's not expensive but cheap.
-## creer, crecer, reconocer
-Creo que sí. = I think so.
-Los niños crecen rápido. = Children grow fast.
-No te reconocí. = I didn't recognize you.
-## -ir fiilleri
-Abro la puerta. = I open the door.
-Decidimos quedarnos. = We decided to stay.
-Recibí tu mensaje. = I received your message.
-Está prohibido fumar. = Smoking is prohibited.
-## destruir, construir
-Construyen una casa. = They are building a house.
-Destruyo el papel. = I destroy the paper.
-## traducir, traduje
-Traduzco el texto. = I translate the text.
-Lo traduje ayer. = I translated it yesterday.
-Producen vino. = They produce wine.
-## subir, salir con
-Subimos al tren. = We get on the train.
-Sale con su novia. = He goes out with his girlfriend.
-No subas la voz. = Don't raise your voice.
-## e → ie
-Pierdo las llaves. = I lose the keys.
-Cierra la puerta. = Close the door.
-No me mientas. = Don't lie to me.
-## o → ue
-¿Cuánto cuesta? = How much does it cost?
-Me acuesto tarde. = I go to bed late.
-No me acuerdo. = I don't remember.
-## mostrar, jugar
-Te muestro la casa. = I'll show you the house.
-Juego al fútbol. = I play football.
-# CD 4
-## e → i: vestirse, servir, repetir
-Me visto. = I get dressed.
-¿Puede repetir, por favor? = Can you repeat, please?
-Sirven la cena a las nueve. = They serve dinner at nine.
-## Hadi…, dígamelo
-¡Hablemos! = Let's talk!
-¡Comamos! = Let's eat!
-¡Dígamelo! = Tell it to me!
-## Subjunctive tetikleyicileri
-Quiero que vengas. = I want you to come.
-Me alegro de que estés aquí. = I'm glad you're here.
-Es una lástima que no puedas venir. = It's a shame you can't come.
-Dudo que sea verdad. = I doubt it's true.
-## Subjunctive pratiği
-Prefiero que me llames. = I prefer that you call me.
-Es imposible que lo sepa. = It's impossible that he knows.
-Temo que llegue tarde. = I'm afraid he'll arrive late.
-## acabar de
-Acabo de comer. = I have just eaten.
-Acabamos de llegar. = We have just arrived.
-## dejar de, volver a
-Dejé de fumar. = I stopped smoking.
-Volvió a llamar. = He called again.
-Hay que aprovechar el tiempo. = One has to make the most of the time.
-## contar con, darse cuenta
-Puedes contar conmigo. = You can count on me.
-Cambié de opinión. = I changed my mind.
-Estoy de acuerdo contigo. = I agree with you.
-## querer decir, valer la pena
-¿Qué quiere decir esto? = What does this mean?
-No vale la pena. = It's not worth it.
-## hacer + zaman
-Lo comí hace una hora. = I ate it an hour ago.
-Hace mucho tiempo. = A long time ago.
-Hace dos años que vivo aquí. = I've lived here for two years.
-## Hava durumu
-Hace frío. = It's cold.
-Hace calor. = It's hot.
-Hace viento. = It's windy.
-Hace sol. = It's sunny.
-¿Qué tiempo hace? = What's the weather like?
-## tener ifadeleri
-Tengo prisa. = I'm in a hurry.
-Tengo sueño. = I'm sleepy.
-Tienes razón. = You're right.
-Ten cuidado. = Be careful.
-Tengo suerte. = I'm lucky.
-## tener años, tener lugar
-Tengo treinta años. = I am thirty years old.
-La reunión tiene lugar mañana. = The meeting takes place tomorrow.
-Ten paciencia. = Be patient.
-No tiene lógica. = It doesn't make sense.
-## para; soru kelimeleri; günler
-Es para ti. = It's for you.
-¿Cuál prefieres? = Which one do you prefer?
-lunes, martes, miércoles = Monday, Tuesday, Wednesday
-jueves, viernes = Thursday, Friday
-sábado, domingo = Saturday, Sunday
-## antes, después; mevsim ve aylar
-antes de comer = before eating
-después del trabajo = after work
-la primavera, el verano = spring, summer
-el otoño, el invierno = autumn, winter
-enero, febrero, marzo = January, February, March
-# CD 5
-## Saat ve sayılar
-¿Qué hora es? = What time is it?
-Es la una. = It's one o'clock.
-Son las cuatro y cuarto. = It's a quarter past four.
-Son las cinco y media. = It's half past five.
-uno, dos, tres, cuatro, cinco = one, two, three, four, five
-## para
-Salgo para Madrid. = I'm leaving for Madrid.
-Para un niño, habla muy bien. = For a child, he speaks very well.
-Estudia para ser médico. = She is studying to be a doctor.
-Lo necesito para el lunes. = I need it by Monday.
-## por: karşılığında, başına
-Lo compré por diez euros. = I bought it for ten euros.
-Cien kilómetros por hora. = A hundred kilometres per hour.
-Gracias por todo. = Thanks for everything.
-## por: içinden, süre
-Caminamos por el parque. = We walk through the park.
-Estudié por dos horas. = I studied for two hours.
-Por ahora, está bien. = For now, it's fine.
-## por ifadeleri
-¡Por fin! = Finally!
-por ejemplo = for example
-Por lo visto, no viene. = Apparently he's not coming.
-¡Por Dios! = For heaven's sake!
-## para mı por mu?
-Voy por pan. = I'm going to get bread.
-Este regalo es para ti. = This gift is for you.
-Lo hice por ti. = I did it for your sake.
-## lo bueno, lo mío
-Lo bueno es que estamos juntos. = The good thing is that we're together.
-Lo importante es aprender. = The important thing is to learn.
-Lo mío es tuyo. = What's mine is yours.
-## ser
-Es mi amigo. = He is my friend.
-La casa es de mi padre. = The house belongs to my father.
-Es muy alto. = He is very tall.
-## ser: renk, köken, meslek
-El coche es rojo. = The car is red.
-Soy de Turquía. = I am from Turkey.
-Ella es médica. = She is a doctor.
-## estar
-Estoy cansado. = I'm tired.
-Estoy hablando. = I'm speaking right now.
-El hotel está en el centro. = The hotel is in the center.
-## ser mi estar mı?
-Es aburrido. = He is boring.
-Está aburrido. = He is bored.
-Es guapo. = He is handsome.
-Está guapo hoy. = He looks good today.
-## Çifte olumsuzluk
-No tengo nada. = I have nothing.
-No hay nadie. = There's nobody.
-Nunca voy allí. = I never go there.
-¡Yo tampoco! = Me neither!
-¡De ninguna manera! = No way!
-## Karşılaştırma
-Es más grande que el mío. = It's bigger than mine.
-Es menos caro. = It's less expensive.
-Es mejor. = It's better.
-Es lo peor. = It's the worst.
-Mi hermano mayor = My older brother
-## Zıt anlamlılar
-bueno, malo = good, bad
-fácil, difícil = easy, difficult
-grande, pequeño = big, small
-la entrada, la salida = the entrance, the exit
-## in- / des- ile zıt
-feliz, infeliz = happy, unhappy
-agradable, desagradable = pleasant, unpleasant
-cómodo, incómodo = comfortable, uncomfortable
-## sin embargo, konum
-Sin embargo, me gusta. = However, I like it.
-A ver… = Let's see…
-Está dentro de la caja. = It's inside the box.
-Está detrás de la puerta. = It's behind the door.
-Está cerca del hotel. = It's near the hotel.
-## encima, debajo, al menos
-Está encima de la mesa. = It's on top of the table.
-Está debajo de la silla. = It's under the chair.
-Al menos lo intenté. = At least I tried.
-Por lo menos dos horas. = At least two hours.
-`;
-</script>
-<script>
-"use strict";
-/* ---------- içerik ---------- */
-const COURSES = [];
-(function parse(){
-  let c=null,d=null,t=null;
-  for (let line of RAW.split("\n")) {
-    line=line.trim(); if(!line) continue;
-    if (line.startsWith("@")) { const [id,short,step,note]=line.slice(1).split("|").map(s=>s.trim()); c={id,short,step:+step,note,discs:[]}; COURSES.push(c); }
-    else if (line.startsWith("## ")) { t={title:line.slice(3),pairs:[]}; d.tracks.push(t); }
-    else if (line.startsWith("# ")) { d={label:line.slice(2),tracks:[]}; c.discs.push(d); }
-    else { const i=line.indexOf(" = "); if(i>0) t.pairs.push([line.slice(0,i),line.slice(i+3)]); }
-  }
-})();
-const COLORS={foundation:"#e4573d",advanced:"#efb72f",builder:"#4fbf84",vocabulary:"#5ea3e0"};
-const FULL={foundation:"Foundation",advanced:"Advanced",builder:"Language Builder",vocabulary:"Vocabulary"};
-
-/* ---------- yardımcılar ---------- */
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const ICON={
-  play:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`,
-  pause:s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="5" width="4.2" height="14" rx="1.2"/><rect fill="currentColor" x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>`,
-  back:`<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>`,
-  fwd:`<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 6.2v11.6a.8.8 0 0 0 1.2.7l9.2-5.8a.8.8 0 0 0 0-1.4L6.2 5.5A.8.8 0 0 0 5 6.2zM17 5h2v14h-2z"/></svg>`
+/* ============ PROGRAM ============ */
+// warm: Jeff's warm-up set range string; sets; range [lo,hi] or null(time); rirI=intro/deload weeks, rirN=normal; tech=block2 technique; rest seconds; type c=compound i=isolation
+const DAYS = [
+ {name:"Full", ex:[
+ {n:"Seated Hip Abduction (Leaning Forward)",ang:"gövde öne eğik",blk:"9b",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Makinede otur, gövdeni öne eğ (kalça fleksiyonda): üst glute max ve glute medius. Yavaş aç, dışta 1 sn sık, kontrollü kapat."},
+ {n:"Neck Extension / Flexion",free:1,blk:"0",a:[],warm:"0-1",sets:1,r:[6,6],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Girdi yok. Her iki yönde (ekstansiyon ve fleksiyon) 6 tekrar. Hafif yük, yavaş ve kontrollü, ağrı varsa bırak."},
+ {n:"Cable Shoulder Front Raise",mk:"15",blk:"2a",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Ön omuz için kablo front raise. Alçak makara, kollar önde omuz hizasına kadar kaldır, dirsek hafif bükük, sallanma yok. Kontrollü indir."},
+ {n:"Bayesian Cable Curl",mk:"14",ang:"kol gövdenin arkasında",blk:"2b",a:[],cuff:1,warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Alçak makara, makaraya sırtını dön, bir adım öne çık; kol gövdenin arkasında başlar (long head'de derin esneme), kablo sayesinde tüm ROM boyunca gerginlik kesilmez."},
+ {n:"High-Cable Lateral Raise",mk:"15",blk:"3a",a:[],cuff:1,warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Kabloya yan dur, uzak kolla çek. Alttan başlayınca da gerilim var (uzun kas boyu). Bilek cuff'ı kullanabilirsin. Dirsek hafif bükülü, omuz hizasına kadar kaldır, sallanma yok. Her iki kolda aynı tekrar, zayıf kolla başla."},
+ {n:"Preacher Curl",ds:1,ang:"60° sehpa",blk:"3b",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:"2 Drop Set (~%25)",rest:90,t:"i",note:"Preacher (scott) sehpasına yasla, supine (avuç yukarı) tutuş, kontrollü tekrar. Sehpa sayesinde drop set'te de form bozulmaz."},
+ {n:"Cable Chest Front Raise",blk:"4a",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Üst göğüs için kablo front raise. Alçak makara, kollar hafif dışa açık, omuz hizasının üstüne (göz hizası) kadar kaldır, üst göğüsü sık. Sallanma yok, kontrollü indir."},
+ {n:"Keenan Flap (Frontal Pullover)",mk:"8",ang:"85° bench",blk:"4b",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Makara: 8. delik · Bench 85°. Kablo flap: kollar yana açık, omuz hizasından başla, dirsekler hafif bükük. Kolu gövdeye doğru çek (shoulder adduction), en altta kol gövdeye yapışık ve sıkıştırılmış olsun. Skapulayı aşağı bastır. Yük en çok kol gövdeye yakınken olsun. İlk haftalar hafif başla (pec gerginliği riski)."},
+ {n:"Cable Pullover (Lying, Lower Chest)",mk:"3",ang:"60° bench",blk:"8b",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:120,t:"i",note:"Makara: 3. delik · Bench 60°. Sırtüstü bench, alçak makara bench'in baş tarafında. Kollar başın üstünden başla, hafif bükük dirseklerle kolu göğsün üzerine doğru çek (üst yarı hareket açıklığı, alt göğüs). Üstte sık, kontrollü geri dön. Bel bench'ten kalkmasın."},
+ {n:"Straight-Arm Cable Pullover (Sagittal)",mk:"12",ang:"85° bench",blk:"5b",a:[],warm:"1-2",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Makara: 12. delik · Bench 85°. Lat için sagittal düzlem (shoulder extension). Yüksek makara, kollar düz/hafif bükük, başın üstünden başla, kolu kalçaya doğru çek. Skapulayı aşağı bastır (depression), belini yuvarlama. Altta lat'ı sık, kontrollü geri çık."},
+ {n:"Single-Arm Overhead Cable Triceps Ext.",mk:"10",ds:1,blk:"5a",a:[],cuff:1,warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Negatif boyunca triceps'te derin esneme."},
+ {n:"Leg Extension",ds:1,blk:"6b",a:[],warm:"1-2",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:"Lengthened Partials",rest:90,t:"i",note:"Koltuğu geriye al, tutamakları kavrayıp kalçanı koltuğa bastır."},
+ {n:"Single-Arm Triceps Pressdown",mk:"5",ds:1,blk:"6a",a:[],cuff:1,warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Makara: 5. delik. TEK KOL. Tek tutamak/halatla, üst kol gövdenin yanında-önünde sabit, sadece ön koldan hareket et. Her iki kolda aynı tekrar, zayıf kolla başla."},
+ {n:"Pec Deck",blk:"7a",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Sırtını yasla, dirsekler göğüs hizasında. Açılırken pec'te derin esneme, kapanırken göğsü sık."},
+ {n:"Lying Leg Curl",blk:"8a",a:[],warm:"1-2",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:"Lengthened Partials",rest:90,t:"i",note:"Makineyi altta en büyük esnemeyi alacak şekilde ayarla. Kalçanın kalkmasına izin verme."},
+ {n:"Cable Reverse Curl",mk:"18",blk:"11b",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Üst yarı reverse curl (brachioradialis): pronasyon (avuç aşağı) tutuşla, dirsek kıvrımının üst yarısında çalış, bilekler düz."},
+ {n:"Kelso Shrug (Chest-Supported)",ang:"40° bench, yüzüstü",blk:"9a",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Orta trapez ve rhomboid için yatay shrug. Göğsün destekli bench'te, kollar aşağı sarkar. Dirsekleri bükmeden sadece kürek kemiklerini birbirine yaklaştır, üstte sık, kontrollü indir. Omuzları kulağa kaldırma."},
+ {n:"Cable Wrist Curl",blk:"11a",a:[],warm:"0-1",sets:1,r:[5,9],rirI:[1],rirN:[1],tech:null,rest:90,t:"i",note:"Ön kol fleksörleri: ön kolu bench veya dize yasla, bilek avuç yukarı. Akıcı ve kontrollü, altta tam esneme, üstte sık."},
+ ]},
+];
+// warm-up set count as Baran decided
+const WCOUNT = {"0-1":1,"1-2":1,"2-3":1,"2-4":1,"3-4":1};
+// Jeff's percentage/rep table
+const WTABLE = {
+ 1:[[60,"6-10"]],
+ 2:[[50,"6-10"],[70,"4-6"]],
+ 3:[[45,"6-10"],[65,"4-6"],[85,"3-4"]],
+ 4:[[45,"6-10"],[60,"4-6"],[75,"3-5"],[85,"2-4"]],
 };
-function toast(m,ms=2600){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),ms)}
-const course=id=>COURSES.find(c=>c.id===id);
-const tKey=(c,d,t)=>`${c}|${d}|${t}`;
-let done=new Set(LS.get("done",[]));
+const TECH_EXPL = {
+ "Lengthened Partials":"Tam ROM ile başarısız olunca esneme pozisyonunda kısmi tekrarlarla devam et.",
+ "2 Drop Set (~%25)":"Başarısız olunca ağırlığı ~%25 düşür, tekrar başarısızlığa git; bir kez daha tekrarla.",
+ "Myo-reps":"Başarısız olunca 5 sn dinlen + 2 tekrar; 2 tam tekrar yapamayana kadar döngüyü sürdür.",
+ "Static Hold 30 sn":"Başarısız olunca alt (esneme) pozisyonu tam gerginlikle 30 sn tut.",
+};
 
-/* ---------- ayarlar ---------- */
-const DEF={order:"pair",reps:2,rate:0.9,gap:"normal",esVoice:"",enVoice:""};
-let S=Object.assign({},DEF,LS.get("settings",{}));
-const saveS=()=>LS.set("settings",S);
-const GAPS={short:[350,800],normal:[600,1300],long:[900,2600]};
+/* ============ DİYET PLANI ============ */
+// Hedef: 27 Haz 2027'ye kadar ~%12 yağ. Başlangıç 86.5 kg, ~%30 (tahmini), bakım ~2600 kcal.
+const DIET={
+ start:"2026-11-16", end:"2027-06-27",
+ phases:[
+  {from:"2026-11-16",to:"2027-02-07",name:"Faz 1",kcal:2050,p:170,f:"45",c:240,steps:"10k",goal:"%30 → ~%21",rate:"0.7–0.9 kg/hf"},
+  {from:"2027-02-08",to:"2027-02-14",name:"Diyet arası",kcal:2550,p:170,f:"45–55",c:350,steps:"serbest",brk:true,goal:"bakım",rate:"—"},
+  {from:"2027-02-15",to:"2027-04-18",name:"Faz 2",kcal:1950,p:170,f:"45",c:215,steps:"10k",goal:"~%21 → ~%16",rate:"0.5–0.6 kg/hf"},
+  {from:"2027-04-19",to:"2027-04-25",name:"Diyet arası",kcal:2450,p:170,f:"45–55",c:330,steps:"serbest",brk:true,goal:"bakım",rate:"—"},
+  {from:"2027-04-26",to:"2027-06-27",name:"Faz 3",kcal:1900,p:170,f:"45",c:200,steps:"10–12k",goal:"~%16 → ~%12",rate:"0.35–0.45 kg/hf"},
+ ],
+ // hedef kilo çizgisi (7 günlük ortalama), aradaki günler doğrusal
+ line:[["2026-11-16",86.5],["2026-12-14",83.3],["2027-01-11",80.2],["2027-02-07",77.0],["2027-02-14",77.0],["2027-03-15",74.8],["2027-04-18",72.0],["2027-04-25",72.0],["2027-05-24",70.4],["2027-06-27",68.5]],
+ cps:["2026-12-14","2027-01-11","2027-02-07","2027-03-15","2027-04-18","2027-05-24","2027-06-27"],
+ lo:1.0,   // hedefin altı tolerans
+ hi:1.5,   // hedefin üstü tolerans (kas kazanımı payı dahil)
+ brkExtra:1.0 // diyet arası + sonraki 7 gün: su/glikojen payı
+};
+const WD=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const WDS=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
 
-/* ---------- sesler ---------- */
-let VOICES=[];
-const synth=window.speechSynthesis;
-function loadVoices(){ if(!synth) return; VOICES=synth.getVoices(); if(location.hash.slice(1)==="") renderHome(); }
-if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
-function score(v,pref){ let s=0; const n=v.name.toLowerCase();
-  if(/premium|enhanced|neural|natural|geliş/i.test(n)) s+=50;
-  pref.forEach((p,i)=>{ if(v.lang.replace("_","-").toLowerCase().startsWith(p)) s+=30-i*5; });
-  if(/m[oó]nica|paulina|jorge|marisol|samantha|daniel|karen|ava|zoe|serena/i.test(n)) s+=10;
-  if(v.localService) s+=3; return s; }
-function pickVoice(lang){
-  const want=lang==="es"?S.esVoice:S.enVoice;
-  const list=VOICES.filter(v=>v.lang.toLowerCase().startsWith(lang));
-  return list.find(v=>v.voiceURI===want) || list.sort((a,b)=>score(b,lang==="es"?["es-es","es-mx","es"]:["en-us","en-gb","en"])-score(a,lang==="es"?["es-es","es-mx","es"]:["en-us","en-gb","en"]))[0] || null;
+/* ============ STATE ============ */
+const KEY="minmax_v1";
+const iso = d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = ()=>iso(new Date());
+function defaultTargets(){ return {train:{kcal:2550,protein:170,carb:300,fat:75},rest:{kcal:2435,protein:170,carb:270,fat:75}}; }
+function ensureCfg(){
+  S.cfg = S.cfg || {};
+  if(S.cfg.weeks==null) S.cfg.weeks=20;
+  if(S.cfg.incC==null) S.cfg.incC=5;
+  if(S.cfg.incI==null) S.cfg.incI=2.5;
+  if(S.cfg.round==null) S.cfg.round=2.5;
+  if(!S.cfg.targets) S.cfg.targets=defaultTargets();
+  if(!S.cfg.targets.train) S.cfg.targets.train=defaultTargets().train;
+  if(!S.cfg.targets.rest) S.cfg.targets.rest=defaultTargets().rest;
+  if(S.cfg.waistDay==null) S.cfg.waistDay=1;
+  if(S.cfg.kcalAdj==null) S.cfg.kcalAdj=0;
+  S.log = S.log || {};
 }
-const clean=s=>s.replace(/\([^)]*\)/g,"").replace(/→/g,", ").replace(/…/g,"").replace(/\s+/g," ").trim();
+let S = load();
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s) return s; }catch(e){}
+  return {cfg:{weeks:20,incC:5,incI:2.5,round:2.5,targets:defaultTargets()},sess:{},view:{page:"home"}};
+}
+ensureCfg();
+function save(){ const j=JSON.stringify(S); try{localStorage.setItem(KEY,j);}catch(e){} if(window.__onSave){ const f=window.__onSave; window.__onSave=null; f(j); } }
+window.__init=function(j){ try{ const s=JSON.parse(j); if(s&&s.cfg){ S=s; } }catch(e){} ensureCfg(); S.view={page:"home"}; render(); };
 
-/* ---------- oynatma motoru ---------- */
-let P=null;           // {c,d,t,p,ph}
-let playing=false, token=0, timer=null, wake=null;
-function steps(){ // bir cümle çifti için okunacak sıra
-  const r=S.reps, out=[];
-  if(S.order==="pair"){ for(let i=0;i<r;i++){out.push("es","en");} }
-  else if(S.order==="block"){ for(let i=0;i<r;i++)out.push("es"); for(let i=0;i<r;i++)out.push("en"); }
-  else { for(let i=0;i<r;i++)out.push("en"); for(let i=0;i<r;i++)out.push("es"); }
+const PER_WEEK=4;
+function schedule(){
+  const n=Math.max(4,(S.cfg.weeks||20)*4), out=[];
+  for(let i=0;i<n;i++) out.push({i, day:i%DAYS.length, week:Math.floor(i/PER_WEEK)+1, pw:1});
   return out;
 }
-const cur=()=>{ if(!P) return null; const c=course(P.c),d=c.discs[P.d],t=d.tracks[P.t]; return {c,d,t,pair:t.pairs[P.p]}; };
-function start(cid,di,ti,pi=0){
-  P={c:cid,d:di,t:ti,p:pi,ph:0}; playing=true; save(); speakNext(); ui(); keepAwake();
-}
-function save(){ if(P) LS.set("last",{c:P.c,d:P.d,t:P.t,p:P.p}); }
-function speakNext(){
-  clearTimeout(timer); if(!playing||!P) return;
-  const x=cur(); if(!x) return;
-  const st=steps();
-  if(P.ph>=st.length){ P.p++; P.ph=0;
-    if(P.p>=x.t.pairs.length){ done.add(tKey(P.c,P.d,P.t)); LS.set("done",[...done]); return nextTrack(true); }
-    save(); ui(); timer=setTimeout(speakNext,GAPS[S.gap][1]); return; }
-  const lang=st[P.ph], text=clean(lang==="es"?x.pair[0]:x.pair[1]);
-  highlight(lang);
-  if(!synth){ toast("Bu tarayıcı seslendirmeyi desteklemiyor"); return pause(); }
-  const u=new SpeechSynthesisUtterance(text), my=++token;
-  const v=pickVoice(lang); if(v) u.voice=v; u.lang=v?v.lang:(lang==="es"?"es-ES":"en-US");
-  u.rate=S.rate; u.pitch=1;
-  let fired=false;
-  const after=()=>{ if(fired||my!==token) return; fired=true; clearTimeout(timer); P.ph++;
-    const g=GAPS[S.gap]; timer=setTimeout(speakNext,P.ph%2===0&&S.order!=="pair"?g[0]:g[0]); };
-  u.onend=after; u.onerror=e=>{ if(e.error==="interrupted"||e.error==="canceled") return; after(); };
-  synth.cancel(); synth.speak(u);
-  // iOS bazen onend göndermez: metin uzunluğuna göre yedek zamanlayıcı
-  timer=setTimeout(after, 2500 + text.length*95/S.rate);
-}
-function highlight(lang){ $("#cEs").classList.toggle("speaking",lang==="es"); $("#cEn").classList.toggle("speaking",lang==="en"); }
-function pause(){ playing=false; token++; clearTimeout(timer); synth&&synth.cancel(); if(P)P.ph=0; highlight(""); ui(); }
-function toggle(){ if(playing) return pause(); if(!P){ const l=LS.get("last"); if(l&&course(l.c)) return start(l.c,l.d,l.t,l.p); return start("foundation",0,0,0);} playing=true; P.ph=0; speakNext(); ui(); keepAwake(); }
-function jumpPair(dir){ if(!P) return; const x=cur(); token++; synth&&synth.cancel(); clearTimeout(timer);
-  P.p=Math.max(0,P.p+dir); P.ph=0;
-  if(P.p>=x.t.pairs.length) return nextTrack(playing);
-  save(); ui(); if(playing) timer=setTimeout(speakNext,250); }
-function nextTrack(autoplay,dir=1){
-  const c=course(P.c); let d=P.d,t=P.t+dir;
-  if(t>=c.discs[d].tracks.length){ d++; t=0; }
-  if(t<0){ d--; if(d<0){d=0;t=0;} else t=c.discs[d].tracks.length-1; }
-  if(d>=c.discs.length){ pause(); toast(`${FULL[c.id]} bitti! Sıradaki kursa geçebilirsin 🎉`,4000); return; }
-  P={c:P.c,d,t,p:0,ph:0}; save(); ui(); if(autoplay){ playing=true; toast(c.discs[d].tracks[t].title,1800); timer=setTimeout(speakNext,1500); }
-}
-async function keepAwake(){ try{ if("wakeLock" in navigator && !wake){ wake=await navigator.wakeLock.request("screen"); wake.addEventListener("release",()=>wake=null);} }catch{} }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&playing) keepAwake(); });
+const LAYOUT=`Full body: seçili kas bölgeleri için 1 hareket, 1 set, 5-9 tekrar, RIR 1. Bir gün arayla, haftada 3-4 kez.
+Sıralama: boyun (en başta), omuz, biceps, göğüs ve sırt, triceps, quad, hamstring, glute.
+Aynı bölgeyi art arda çalıştırıyorsan 3-5 dk dinlen.`;
+const fmt = s=>{ const d=new Date(s+"T00:00:00"); return d.toLocaleDateString("tr-TR",{day:"numeric",month:"short",weekday:"short"}); };
+const fs = s=>{ const d=new Date(s+"T00:00:00"); return d.toLocaleDateString("tr-TR",{day:"numeric",month:"short"}); };
+const isLight = w => w===1||w===7;
+const sessData = i => S.sess[i] || (S.sess[i]={done:false,doneDate:"",ex:{}});
+const exData = (i,j,E) => { const s=sessData(i); const d=s.ex[E.n]||(s.ex[E.n]={sets:[]}); while(d.sets.length<E.sets) d.sets.push({kg:"",reps:""}); return d; };
+const roundTo = (x,q)=>Math.round(x/q)*q;
 
-/* ---------- arayüz ---------- */
-function ui(){
-  const x=cur(); $("#mini").hidden=!x; if(!x) return;
-  const pp=playing?ICON.pause:ICON.play;
-  $("#miniPP").innerHTML=pp(26); $("#bPlay").innerHTML=pp(54);
-  $("#miniT").textContent=x.pair?x.pair[0]:x.t.title;
-  $("#miniS").textContent=`${FULL[x.c.id]} · ${x.d.label} · ${x.t.title}`;
-  $("#miniProg").style.width=((P.p)/x.t.pairs.length*100)+"%";
-  $("#cWhere").textContent=`${FULL[x.c.id]} · ${x.d.label} · ${P.t+1}. bölüm`;
-  $("#cLesson").textContent=x.t.title;
-  $("#cEs").textContent=x.pair?x.pair[0]:""; $("#cEn").textContent=x.pair?x.pair[1]:"";
-  $("#cDots").innerHTML=x.t.pairs.map((_,i)=>`<i class="${i<P.p?"d":i===P.p?"c":""}"></i>`).join("");
-  $("#bPrev").innerHTML=ICON.back+"<span>Tekrar / önceki</span>";
-  $("#bNext").innerHTML=ICON.fwd+"<span>Sonraki cümle</span>";
-  document.querySelectorAll(".trk.now").forEach(e=>e.classList.remove("now"));
-  const el=document.querySelector(`.trk[data-k="${tKey(P.c,P.d,P.t)}"]`); if(el) el.classList.add("now");
+// suggestion: look back for same slot + same set index, independent per set
+function suggest(i,j,k,E){
+  if(!E.r) return null;
+  const sched = schedule(), hist=[];
+  for(let x=i-1;x>=0 && hist.length<3;x--){
+    const sx=sched[x]; if(!sx || sx.day!==i%DAYS.length) continue;
+    const d=S.sess[x]&&S.sess[x].ex[E.n]; if(!d) continue;
+    const st=d.sets[k]; if(!st||st.kg===""||st.reps==="") continue;
+    const kg=parseFloat(st.kg), reps=parseFloat(st.reps); if(isNaN(kg)||isNaN(reps)) continue;
+    hist.push({kg,reps});
+  }
+  if(!hist.length) return null;
+  const last=hist[0], prev=hist[1], prev2=hist[2], top=E.r[1], inc = E.t==="c"?S.cfg.incC:S.cfg.incI;
+  if(last.reps<E.r[0]){
+    // aralığın altında kaldıysa: bir basamak düşür (videodaki küçük reset mantığı)
+    const nk=Math.max(0,roundTo(last.kg-inc,Math.min(S.cfg.round||0.5,inc)));
+    return {kg:nk, why:`Geçen seans ${last.kg} kg × ${last.reps} – ${E.r[0]} tekrarın altında kaldın, ${inc} kg düşür ve ${top} tekrara çık`, prev:last.kg, prevReps:last.reps};
+  }
+  if(last.reps>=top){
+    // videodaki kural: üst sınıra ilk ulaşma + 2 seans daha aynı kiloda (toplam 3 seans), sonra yük artır
+    if(prev && prev2 && prev.reps>=top && prev.kg===last.kg && prev2.reps>=top && prev2.kg===last.kg) return {kg:last.kg+inc, why:`3 seans üst üste ${last.kg} kg × ${top} – hak ettin, +${inc} kg`, prev:last.kg, prevReps:last.reps};
+    return {kg:last.kg, why:`Geçen seans ${last.reps} tekrar (üst sınır) – aynı kiloda ${top} tekrarı toplam 3 seans tutturunca artır (${prev&&prev.reps>=top&&prev.kg===last.kg?2:1}/3 tamam)`, prev:last.kg, prevReps:last.reps};
+  }
+  return {kg:last.kg, why:`Geçen seans ${last.kg} kg × ${last.reps} – aynı kiloyla ${top} tekrarı hedefle`, prev:last.kg, prevReps:last.reps};
 }
-function stats(c){ let tot=0,f=0,pairs=0; c.discs.forEach((d,di)=>d.tracks.forEach((t,ti)=>{tot++;pairs+=t.pairs.length;if(done.has(tKey(c.id,di,ti)))f++;})); return {tot,f,pairs}; }
-
-function renderHome(){
-  $("#hdr").innerHTML=`<span class="stripe" aria-hidden="true"></span><h1>Español en el Coche</h1>`;
-  const l=LS.get("last"); let res="";
-  if(l&&course(l.c)){ const c=course(l.c),d=c.discs[l.d],t=d&&d.tracks[l.t];
-    if(t) res=`<button class="resume" id="resume"><span class="ic">${ICON.play(28)}</span><span><small>Kaldığın yer · ${FULL[c.id]} ${esc(d.label)} · ${l.t+1}. bölüm, ${l.p+1}. cümle</small><b>${esc(t.title)}</b></span></button>`; }
-  const vopts=lang=>{ const list=VOICES.filter(v=>v.lang.toLowerCase().startsWith(lang)); const p=pickVoice(lang);
-    return list.length?list.map(v=>`<option value="${esc(v.voiceURI)}" ${p&&v.voiceURI===p.voiceURI?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""):`<option>Ses bulunamadı</option>`; };
-  const opt=(k,arr)=>arr.map(([v,l])=>`<option value="${v}" ${String(S[k])===String(v)?"selected":""}>${l}</option>`).join("");
-  $("#app").innerHTML=`<div class="stack">${res}</div>
-  <h2>Sıfırdan öğrenme sırası</h2>
-  <div class="stack">${COURSES.map(c=>{const s=stats(c),pct=Math.round(s.f/s.tot*100);
-    return `<button class="course" data-go="${c.id}"><span class="n" style="background:${COLORS[c.id]}">${c.step}</span><span class="txt"><b>${FULL[c.id]}</b><p>${esc(c.note)}</p><span class="bar"><i style="width:${pct}%"></i></span><span class="meta">${s.f}/${s.tot} bölüm bitti · ${s.pairs} cümle</span></span></button>`}).join("")}</div>
-  <h2>Okuma ayarları</h2>
-  <div class="settings">
-    <div class="set"><label for="sOrder">Okuma düzeni</label><select id="sOrder">${opt("order",[["pair","İspanyolca → İngilizce, tekrar"],["block","İspanyolca ×2, sonra İngilizce ×2"],["enfirst","İngilizce önce (Michel tarzı)"]])}</select></div>
-    <div class="set"><label for="sReps">Tekrar sayısı</label><select id="sReps">${opt("reps",[[1,"1 kez"],[2,"2 kez"],[3,"3 kez"]])}</select></div>
-    <div class="set"><label for="sRate">Hız<small>Normalin biraz altı önerilir</small></label><select id="sRate">${opt("rate",[[0.8,"Sakin"],[0.9,"Biraz yavaş"],[1,"Normal"]])}</select></div>
-    <div class="set"><label for="sGap">Cümle arası duraklama<small>Uzun: cevabı sen söyle</small></label><select id="sGap">${opt("gap",[["short","Kısa"],["normal","Normal"],["long","Uzun"]])}</select></div>
-    <div class="set"><label for="sEs">İspanyolca ses</label><select id="sEs">${vopts("es")}</select></div>
-    <div class="set"><label for="sEn">İngilizce ses</label><select id="sEn">${vopts("en")}</select></div>
-    <div class="set"><label>Sesleri dene</label><button class="test" id="tryV">▶ Dinle</button></div>
-  </div>
-  <h2>Bilmen gerekenler</h2>
-  <div class="stack">
-    <div class="note"><b>Arabada:</b> Uygulama ekranda açık kalsın. Telefon kilitlenirse iPhone seslendirmeyi durdurur. Uygulama açıkken ekranı uyanık tutmaya çalışır; yine de kararırsa Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Asla seç.</div>
-    <div class="note"><b>Daha doğal ses için:</b> iPhone Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → İspanyolca → "Mónica (Gelişmiş)" ya da "Paulina (Gelişmiş)" indir. Sonra burada seç.</div>
-    <div class="note"><b>Diğer PDF'ler:</b> Total Spanish = Foundation + Vocabulary başı · Masterclass = Language Builder · Start/Introductory = Foundation'ın başı. Hepsi bu dört kursun içinde.</div>
-  </div>`;
-  const a=$("#app");
-  a.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
-  const r=$("#resume"); if(r) r.onclick=()=>{ start(l.c,l.d,l.t,l.p); $("#car").hidden=false; };
-  const bind=(id,k,num)=>$(id).onchange=e=>{S[k]=num?+e.target.value:e.target.value;saveS();};
-  bind("#sOrder","order"); bind("#sReps","reps",1); bind("#sRate","rate",1); bind("#sGap","gap"); bind("#sEs","esVoice"); bind("#sEn","enVoice");
-  $("#tryV").onclick=()=>{ if(!synth) return toast("Seslendirme desteklenmiyor"); pause(); synth.cancel();
-    const a1=new SpeechSynthesisUtterance("Hola, ¿cómo estás? Vamos a aprender español."); const v1=pickVoice("es"); if(v1){a1.voice=v1;a1.lang=v1.lang;} else a1.lang="es-ES"; a1.rate=S.rate;
-    const a2=new SpeechSynthesisUtterance("Hello, how are you? Let's learn Spanish."); const v2=pickVoice("en"); if(v2){a2.voice=v2;a2.lang=v2.lang;} else a2.lang="en-US"; a2.rate=S.rate;
-    synth.speak(a1); synth.speak(a2); };
+function warmup(E,work){
+  const n=WCOUNT[E.warm]||1; if(!work||!E.r) return {n,list:[]};
+  return {n,list:WTABLE[n].map(([p,reps])=>({kg:roundTo(work*p/100,S.cfg.round),p,reps}))};
 }
 
-function renderCourse(c){
-  $("#hdr").innerHTML=`<button class="back" id="back" aria-label="Geri">‹</button><h1>${FULL[c.id]}</h1>`;
-  $("#back").onclick=()=>location.hash="";
-  $("#app").innerHTML=`<div class="stack"><div class="note">${esc(c.note)} Bir bölüme dokun, okumaya başlasın; bitince sıradaki bölüme kendisi geçer.</div>
-  ${c.discs.map((d,di)=>`<section class="disc"><div class="disc-h"><b>${esc(d.label)}</b><span>${d.tracks.length} bölüm</span><button class="playall" data-d="${di}">▶ Baştan</button></div>
-    ${d.tracks.map((t,ti)=>{const k=tKey(c.id,di,ti),on=done.has(k);
-      return `<button class="trk" data-k="${k}" data-d="${di}" data-t="${ti}"><span class="num">${ti+1}</span><span class="t">${esc(t.title)}<span>${esc(t.pairs.map(p=>p[0]).join(" · "))}</span></span><span class="ck ${on?"on":""}">${on?"✓":""}</span></button>`}).join("")}</section>`).join("")}</div>`;
-  const a=$("#app");
-  a.querySelectorAll(".trk").forEach(b=>b.onclick=()=>{ start(c.id,+b.dataset.d,+b.dataset.t,0); $("#car").hidden=false; });
-  a.querySelectorAll(".playall").forEach(b=>b.onclick=()=>{ start(c.id,+b.dataset.d,0,0); $("#car").hidden=false; });
-  ui();
+/* ============ DİYET HESAPLARI ============ */
+const dD=s=>new Date(s+"T00:00:00");
+const dAdd=(s,n)=>{ const d=dD(s); d.setDate(d.getDate()+n); return iso(d); };
+const dDiff=(a,b)=>Math.round((dD(b)-dD(a))/864e5); // b − a (gün)
+function dPhase(d){ if(d<DIET.start||d>DIET.end) return null; return DIET.phases.find(p=>d>=p.from&&d<=p.to)||null; }
+function dTarget(d){
+  const L=DIET.line;
+  if(d<=L[0][0]) return L[0][1];
+  if(d>=L[L.length-1][0]) return L[L.length-1][1];
+  for(let k=1;k<L.length;k++){
+    if(d<=L[k][0]){ const [d0,v0]=L[k-1], [d1,v1]=L[k]; return v0+(v1-v0)*dDiff(d0,d)/dDiff(d0,d1); }
+  }
 }
-function route(){ const h=location.hash.slice(1); const c=course(h); c?renderCourse(c):renderHome(); window.scrollTo(0,0); ui(); }
+function dBand(d){
+  const t=dTarget(d); let hi=t+DIET.hi;
+  if(DIET.phases.some(p=>p.brk && d>=p.from && d<=dAdd(p.to,7))) hi+=DIET.brkExtra;
+  return {t, lo:t-DIET.lo, hi};
+}
+// [end-days+1, end] aralığındaki tartıların ortalaması + ortalama tarihi (ortalama gecikmesini düzeltmek için)
+function kgAvg(end,days){
+  const xs=[];
+  for(const d of Object.keys(S.log||{})){
+    if(d>end||dDiff(d,end)>=days) continue;
+    const v=parseFloat(S.log[d].kg); if(!isNaN(v)) xs.push({d,v});
+  }
+  if(!xs.length) return {n:0};
+  const avg=xs.reduce((a,x)=>a+x.v,0)/xs.length;
+  const off=Math.round(xs.reduce((a,x)=>a+dDiff(end,x.d),0)/xs.length);
+  return {n:xs.length, avg, md:dAdd(end,off)};
+}
+function waistTrend(){
+  const w=logPts("waist"); if(w.length<2) return null;
+  const last=w[w.length-1]; let ref=null;
+  for(let k=w.length-2;k>=0;k--){ if(dDiff(w[k].d,last.d)>=10){ ref=w[k]; break; } }
+  if(!ref) return null;
+  return {last, ref, per2w:(last.v-ref.v)/dDiff(ref.d,last.d)*14};
+}
+// son tamamlanan seans vs 4 seans öncesi, S1 tahmini 1RM (Epley)
+function strengthTrend(){
+  const done=Object.keys(S.sess||{}).map(Number).filter(i=>S.sess[i]&&S.sess[i].done).sort((a,b)=>a-b);
+  if(done.length<5) return null;
+  const A=S.sess[done[done.length-1]], B=S.sess[done[done.length-5]];
+  const e1=st=>{ const kg=parseFloat(st&&st.kg), r=parseFloat(st&&st.reps); return (isNaN(kg)||isNaN(r))?null:kg*(1+r/30); };
+  let up=0, down=0;
+  for(const E of DAYS[0].ex){
+    const a=A.ex&&A.ex[E.n]?e1(A.ex[E.n].sets[0]):null, b=B.ex&&B.ex[E.n]?e1(B.ex[E.n].sets[0]):null;
+    if(a==null||b==null) continue;
+    if(a>b*1.01) up++; else if(a<b*0.99) down++;
+  }
+  return {up, down, bad:down>up, txt:down>up?"düşüyor":(up?"artıyor":"sabit")};
+}
+function dStatus(){
+  const td=today(), a=kgAvg(td,7);
+  if(a.n<3) return {cls:"mute", h:"Veri az", m:`Durum için son 7 günde en az 3 tartı gerekli (şu an ${a.n}).`, a, rate:null};
+  const b=dBand(a.md), diff=a.avg-b.t;
+  const p=kgAvg(dAdd(td,-7),7);
+  const rate=p.n>=3?(p.avg-a.avg)/p.avg*100:null; // haftalık % kayıp
+  let cls, h;
+  if(a.avg<b.lo){ cls="green"; h="Hedefin önündesin"; }
+  else if(a.avg<=b.t+DIET.lo){ cls="green"; h="Aralıktasın"; }
+  else if(a.avg<=b.hi){ cls="amber"; h="Sınırdasın"; }
+  else { cls="red"; h="Aralık dışı (geride)"; }
+  const ph=dPhase(td);
+  if(rate!=null && rate>1.0 && !(ph&&ph.brk)){ cls="blue"; h="Fazla hızlısın"; }
+  const m=`${a.avg.toFixed(1)} kg (7 gün ort.) · hedef ${b.t.toFixed(1)} (${b.lo.toFixed(1)}–${b.hi.toFixed(1)}) · fark ${diff>0?"+":""}${diff.toFixed(1)} kg`;
+  return {cls, h, m, a, b, rate, diff};
+}
+function dDecide(st){
+  const td=today(), ph=dPhase(td);
+  if(!ph) return {cls:"mute", h:td<DIET.start?"Plan başlamadı":"Plan bitti", m:td<DIET.start?`Başlangıç: ${fmt(DIET.start)}. Bu arada her sabah tartılmaya başla, ilk bel ölçümünü al.`:"Hedef tarihe ulaşıldı."};
+  if(ph.brk) return {cls:"green", h:"Diyet arası: bakımda ye", m:"Tartıda +0.5–1.5 kg su/glikojen artışı normal. Bu hafta karar yok."};
+  if(st.cls==="mute") return {cls:"mute", h:"Karar için veri bekleniyor", m:st.m};
+  const w=waistTrend(), g=strengthTrend();
+  const wDown=!!(w&&w.per2w<=-0.5), gBad=!!(g&&g.bad);
+  if(st.rate!=null && st.rate>1.0) return {cls:"blue", h:"+100–150 kcal", m:`Son haftalarda haftalık %${st.rate.toFixed(1)} kayıp, %1'in üstünde. Kas kaybı riski.`};
+  if(st.cls==="green") return {cls:"green", h:"Dokunma", m:"Kilo aralıkta, plana devam."};
+  if(st.cls==="amber") return wDown
+    ? {cls:"green", h:"Dokunma", m:"Kilo sınırda ama bel düşüyor."}
+    : {cls:"amber", h:"Gözle", m:"Kilo sınırda, bel düşmüyor. Bir sonraki karar gününde de böyleyse −150 kcal."};
+  if(!w) return {cls:"amber", h:"Bel ölçümü gerekli", m:"Kilo geride. Karar için en az 10 gün arayla iki bel ölçümü lazım."};
+  if(wDown && !gBad) return {cls:"green", h:"Recomp: dokunma", m:"Kilo geride ama bel düşüyor ve güç korunuyor: yağ gidiyor, kas geliyor."};
+  return {cls:"red", h:"−150 kcal veya +2000 adım", m:wDown?"Bel düşüyor ama güç de düşüyor: açığı yemekten değil adımdan büyüt.":"Kilo geride ve bel durmuş."};
+}
+function nextDecision(){
+  const td=today();
+  if(td<=DIET.start) return dAdd(DIET.start,14);
+  let k=Math.ceil(dDiff(DIET.start,td)/14)*14; if(k===0) k=14;
+  return dAdd(DIET.start,k);
+}
 
-$("#miniOpen").onclick=e=>{ if(e.target.closest("#miniPP")) return toggle(); $("#car").hidden=false; };
-$("#carClose").onclick=()=>{ $("#car").hidden=true; route(); };
-$("#bPlay").onclick=toggle;
-$("#bPrev").onclick=()=>jumpPair(P&&P.ph>0?0:-1);
-$("#bNext").onclick=()=>jumpPair(1);
-$("#bPrevT").onclick=()=>{ if(!P) return; token++; synth&&synth.cancel(); clearTimeout(timer); nextTrack(playing,-1); };
-$("#bNextT").onclick=()=>{ if(!P) return; token++; synth&&synth.cancel(); clearTimeout(timer); nextTrack(playing,1); };
-window.addEventListener("hashchange",route);
-// iOS'ta uzun okumalarda motorun takılmasını önle
-setInterval(()=>{ if(playing&&synth&&synth.paused) synth.resume(); },5000);
+/* ============ BEL ÖLÇÜMÜ KARTI ============ */
+function waistCard(open){
+  const td=today(), pts=logPts("waist"), wd=S.cfg.waistDay, dow=dD(td).getDay();
+  const isDay=dow===wd, doneToday=pts.some(p=>p.d===td);
+  const nextIn=(wd-dow+7)%7, last=pts[pts.length-1];
+  let cls, txt;
+  if(isDay&&!doneToday){ cls="red"; txt=`Bugün bel ölçümü günü (${WD[wd]}). Henüz girilmedi.`; }
+  else if(isDay){ cls="green"; txt=`Bugün bel ölçüldü: ${last.v} cm.`; }
+  else { cls=(last&&dDiff(last.d,td)>8)?"amber":"blue"; txt=`Bel ölçümü günü: ${WD[wd]}. Sonraki ölçüm ${nextIn} gün sonra (${fs(dAdd(td,nextIn))}).`; }
+  const rows=pts.slice().reverse().map((p,k,arr)=>{ const prev=arr[k+1]; const df=prev?(p.v-prev.v):null;
+    return `<tr><td>${fmt(p.d)}</td><td><b>${p.v} cm</b></td><td>${df==null?"–":`<span style="color:${df<0?"var(--green)":df>0?"var(--red)":"var(--mute)"}">${df>0?"+":""}${df.toFixed(1)}</span>`}</td></tr>`; }).join("");
+  return `<div class="note ${cls}" onclick="go('diet')"><b>Bel ölçümü</b><br>${esc(txt)}${last?`<br>Son ölçüm: ${last.v} cm (${fmt(last.d)})`:"<br>Henüz ölçüm yok."}</div>
+  <details ${open?"open":""} style="margin-bottom:10px"><summary>Tüm bel ölçümleri (${pts.length})</summary>${pts.length?`<table class="rt" style="margin-top:6px"><tr><th>Tarih</th><th>Bel</th><th>Fark</th></tr>${rows}</table>`:`<p class="sm">Henüz kayıt yok. Diyet sayfasından gir.</p>`}</details>`;
+}
 
-const l0=LS.get("last"); if(l0&&course(l0.c)){ P={c:l0.c,d:l0.d,t:l0.t,p:l0.p,ph:0}; }
-route();
+function dRem(){
+  const td=today(), out=[], e=(S.log||{})[td]||{}, adj=S.cfg.kcalAdj||0;
+  if(td<DIET.start) out.push({cls:"amber", t:`Diyet planı ${fmt(DIET.start)} başlıyor (Faz 1: ${DIET.phases[0].kcal+adj} kcal).`});
+  if(td>DIET.end) return out;
+  if(e.kg===undefined||e.kg===""||e.kg===null) out.push({cls:"amber", t:"Bugünün kilosu girilmedi."});
+  if(td>=DIET.start && dDiff(DIET.start,td)%14===0) out.push({cls:"amber", t:"Fotoğraf günü: aynı ışık, aynı poz (ön, yan, arka)."});
+  if(td>DIET.start && dDiff(DIET.start,td)%14===0) out.push({cls:"blue", t:"Bugün 2 haftalık değerlendirme günü: Diyet sayfasındaki karara bak."});
+  const cp=DIET.cps.find(c=>c>=td&&dDiff(td,c)<=6);
+  if(cp){ const b=dBand(cp); out.push({cls:"blue", t:`${dDiff(td,cp)?"Bu hafta":"Bugün"} kontrol (${fs(cp)}): hedef ${b.t.toFixed(1)} kg (${b.lo.toFixed(1)}–${b.hi.toFixed(1)}).`}); }
+  const p0=dPhase(td), p1=dPhase(dAdd(td,1));
+  if(p1 && p1!==p0) out.push({cls:"blue", t:`Yarından itibaren ${p1.name}: ${p1.kcal+adj} kcal · ${p1.p}P · ${p1.f}Y · ${p1.c+Math.round(adj/4)}K · ${p1.steps} adım.`});
+  return out;
+}
+
+/* ============ RENDER ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  const p=S.view.page;
+  $("#app").innerHTML = p==="home"?home(): p==="sess"?session(S.view.i): p==="diet"?diet(): p==="log"?logpage(): p==="rules"?rules(): p==="progress"?progress(): settings();
+  window.scrollTo(0,S.view.scroll||0);
+}
+function go(page,i){ S.view={page,i,scroll:0}; save(); render(); }
+const M={ open(){ $("#menu").classList.add("on"); }, close(){ $("#menu").classList.remove("on"); }, go(page){ this.close(); go(page); } };
+
+function home(){
+  const sched=schedule(); const done=sched.filter(s=>S.sess[s.i]&&S.sess[s.i].done).length;
+  const next=sched.find(s=>!(S.sess[s.i]&&S.sess[s.i].done));
+  let h=`<div class="top"><h1>Min-Max<span class="sub">${sched.length} antrenman · ${S.cfg.weeks} hafta</span></h1><button class="ib" onclick="M.open()">☰</button></div><main>`;
+  h+=waistCard(false);
+  h+=dRem().map(r=>`<div class="note ${r.cls}" onclick="go('diet')">${esc(r.t)}</div>`).join("");
+  h+=`<div class="stat"><div><div class="n">${done}<span style="color:var(--mute);font-size:14px">/${sched.length}</span></div><div class="l">Tamamlanan</div><div class="bar"><i style="width:${sched.length?done/sched.length*100:0}%"></i></div></div>
+  <div onclick="${next?`go('sess',${next.i})`:""}"><div class="n">${next?esc(DAYS[next.day].name):"—"}</div><div class="l">Sıradaki · #${next?next.i+1:""}</div></div></div>`;
+  h+=`<details class="banner" style="border-color:var(--line)"><summary>Haftalık düzen önerisi</summary><p style="white-space:pre-line">${esc(LAYOUT)}</p></details>`;
+  let lastW=null;
+  for(const s of sched){
+    const key=s.week;
+    if(key!==lastW){ lastW=key; h+=`<div class="weekh"><span><b>Hafta ${s.week}</b></span></div>`; }
+    const d=S.sess[s.i]||{};
+    h+=`<div class="row ${d.done?"done":""}" onclick="go('sess',${s.i})"><div class="chk">${d.done?"✓":""}</div><div class="nm"><div class="t">${esc(DAYS[s.day].name)}</div><div class="d">#${s.i+1}${d.doneDate?` · <span class="${d.done?"ok":""}">${fmt(d.doneDate)}</span>`:""}${d.durMin!=null?` · ${d.durMin} dk`:""}</div></div><div class="arrow">›</div></div>`;
+  }
+  return h+`</main>`;
+}
+
+function session(i){
+  const s=schedule()[i]; if(!s){S.view.page="home";return home();}
+  const D=DAYS[s.day], sd=sessData(i), light=false, b2=false;
+  let h=`<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>${esc(D.name)}<span class="sub">#${i+1} · Hafta ${s.week}${sd.durMin!=null?` · ${sd.durMin} dk sürdü`:""}</span></h1><button class="ib" onclick="M.open()">☰</button></div><main>`;
+  h+=`<div class="hint" style="margin-bottom:10px">${sd.start?`<span class="k">Başlangıç</span>${new Date(sd.start).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}<button class="btn" style="margin-left:10px;padding:4px 10px;font-size:12px" onclick="startWorkout(${i})">Yeniden başlat</button>`:`<button class="btn full" onclick="startWorkout(${i})">▶ Antrenmana Başla</button>`}</div>`;
+  D.ex.forEach((E,j)=>{
+    if(E.free){ h+=`<div class="ex"><div class="num">Egzersiz ${j+1}</div><h2 style="font-size:20px;margin:2px 0 4px">${esc(E.n)}</h2>
+    <div class="chips"><span class="chip">Tekrar <b>6</b></span></div><p style="margin:8px 0 0;font-size:14px">${esc(E.note)}</p></div>`; return; }
+    const d=exData(i,j,E);
+    const rir=light?E.rirI:E.rirN;
+    const sugs = d.sets.map((st,k)=>suggest(i,j,k,E));
+    const sug0 = sugs[0];
+    const sugKg0 = sug0 ? (light?sug0.prev:sug0.kg) : null;
+    const work = d.sets[0].kg!==""?parseFloat(d.sets[0].kg):sugKg0;
+    const wu=warmup(E,work);
+    h+=`<div class="ex"><div class="num">Egzersiz ${j+1}</div><h2 style="font-size:20px;margin:2px 0 4px">${esc(E.n)}</h2>
+    <div class="chips">${E.ang?`<span class="chip" style="border-color:var(--green);color:var(--green)">Açı <b>${esc(E.ang)}</b></span>`:""}<span class="chip">Tekrar <b>${E.r?E.r.join("–"):"süre"}</b></span>${E.mk?`<span class="chip" style="border-color:var(--amber);color:var(--amber)">Makara <b>${esc(E.mk)}</b></span>`:""}${E.ds?`<span class="chip" style="border-color:var(--blue);color:var(--blue)">Deadstop</span>`:""}${E.cuff?`<span class="chip" style="border-color:var(--amber);color:var(--amber)">Cuff</span>`:""}${b2&&E.tech?`<span class="chip tech">${esc(E.tech)}</span>`:""}</div>`;
+    if(E.r && sugs.some(sg=>sg)) h+=`<div class="hint s"><span class="k">Öneri${light?" (hafif hafta)":""} — set başına</span>${sugs.map((sg,k)=>{
+      if(!sg) return `<div style="margin-top:4px;font-size:13px">Set ${k+1}: <span style="color:var(--mute)">ilk seans</span></div>`;
+      const sk=light?sg.prev:sg.kg;
+      return `<div style="margin-top:4px;font-size:13px">Set ${k+1}: <b style="color:var(--amber)">${sk} kg</b> <span style="color:var(--mute)">· ${esc(light?`geçen ${sg.prev} kg × ${sg.prevReps}`:sg.why)}</span></div>`;
+    }).join("")}</div>`;
+    else if(E.r) h+=`<div class="hint"><span class="k">Öneri</span>İlk seans – kiloyu kendin belirle, sonraki seansta öneri çıkar.</div>`;
+    h+=`<div class="sets">`;
+    d.sets.forEach((st,k)=>{
+      const sg=sugs[k]; const sk=sg?(light?sg.prev:sg.kg):null;
+      h+=`<div class="set"><div class="lab">Set<b>${k+1}</b></div><input type="number" inputmode="decimal" step="0.5" placeholder="${E.r?(sk??"kg"):"—"}" value="${esc(st.kg)}" onchange="setv(${i},${j},${k},'kg',this.value)">
+      <input type="number" inputmode="numeric" placeholder="${E.r?"tekrar":"sn"}" value="${esc(st.reps)}" onchange="setv(${i},${j},${k},'reps',this.value)"><div class="rir">RIR<b>${rir[k]??"–"}</b></div></div>`;
+    });
+    h+=`</div>
+    <details><summary>Not ${b2&&E.tech?"· teknik":""}</summary><p>${esc(E.note)}</p>${b2&&E.tech?`<p style="color:var(--amber)">${esc(E.tech)}: ${esc(TECH_EXPL[E.tech]||"")}</p>`:""}</details></div>`;
+  });
+  h+=`<div class="donebox ${sd.done?"on":""}"><label>Antrenman tarihi (sen gir)</label><input type="date" value="${esc(sd.doneDate||"")}" onchange="sessData(${i}).doneDate=this.value;save()">
+  <div style="height:10px"></div><button class="btn full ${sd.done?"":"gr"}" onclick="toggleDone(${i})">${sd.done?"Tamamlandı ✓ (geri al)":"Antrenmanı tamamla"}</button></div>
+  <div class="fld" style="margin-top:14px"><button class="btn rd full" onclick="if(confirm('Bu antrenmanın tüm verisi (kg, tekrar, süre, tarih) silinsin mi? Diğer antrenmanlar etkilenmez.')){resetSession(${i})}">Bu antrenmanın verisini sil</button></div></main>`;
+  return h;
+}
+
+/* ============ DİYET SAYFASI ============ */
+function diet(){
+  const td=today(), adj=S.cfg.kcalAdj||0, ld=S.view.dd||td, e=(S.log||{})[ld]||{};
+  const ph=dPhase(td) || (td<DIET.start?DIET.phases[0]:null);
+  const st=dStatus(), dc=dDecide(st), inPlan=td>=DIET.start&&td<=DIET.end;
+  let h=`<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>Diyet<span class="sub">${ph?esc(ph.name):"Plan bitti"}${inPlan?` · Hafta ${Math.floor(dDiff(DIET.start,td)/7)+1}/32`:""}</span></h1><button class="ib" onclick="M.open()">☰</button></div><main>`;
+  h+=dRem().map(r=>`<div class="note ${r.cls}">${esc(r.t)}</div>`).join("");
+
+  // giriş
+  h+=`<div class="weekh"><span><b>${ld===td?"Bugün":"Geçmiş gün"}</b></span>${ld!==td?`<span class="tag" onclick="S.view.dd='';save();render()">Bugüne dön</span>`:""}</div>
+  <div class="fld" style="margin-bottom:8px"><input type="date" value="${ld}" max="${td}" onchange="S.view.dd=this.value;save();render()"></div>
+  <div class="tgrid"><div><span>Kilo (kg)</span><input type="number" inputmode="decimal" step="0.1" value="${esc(e.kg??"")}" onchange="logset('${ld}','kg',this.value)"></div>
+  <div><span>Bel (cm) · ${WD[S.cfg.waistDay]}</span><input type="number" inputmode="decimal" step="0.5" value="${esc(e.waist??"")}" onchange="logset('${ld}','waist',this.value)"></div></div>
+  <p class="sm" style="margin-top:6px">Bel: sabah, aç karnına, tuvaletten sonra, ayakta, nefes verirken, hep aynı noktadan (en kalın yer, senin için alt karın).</p>`;
+
+  h+=waistCard(true);
+
+  // hedef
+  if(ph){
+    h+=`<div class="weekh"><span><b>Günlük hedef</b></span><span class="tag">${esc(ph.name)}${td<DIET.start?" (başlayınca)":""}</span></div>
+    <div class="stat"><div><div class="n">${ph.kcal+adj}</div><div class="l">kcal</div></div><div><div class="n">${ph.p}</div><div class="l">Protein g</div></div><div><div class="n">${ph.f}</div><div class="l">Yağ g</div></div></div>
+    <div class="stat"><div><div class="n">${ph.c+Math.round(adj/4)}</div><div class="l">Karb g</div></div><div><div class="n">${ph.steps}</div><div class="l">Adım</div></div></div>`;
+    if(adj) h+=`<p class="sm">Kalori düzeltmesi uygulanıyor: ${adj>0?"+":""}${adj} kcal (karbonhidrata yansıtıldı). Ayarlar'dan değiştir.</p>`;
+  }
+
+  // durum
+  h+=`<div class="weekh"><span><b>Durum</b></span></div>
+  <div class="sc ${st.cls}"><div class="h">${esc(st.h)}</div><div class="m">${esc(st.m)}</div>${st.rate!=null?`<div class="m">Son hafta: haftalık %${st.rate.toFixed(2)} kayıp</div>`:""}</div>`;
+
+  // sonraki kontrol
+  const ncp=DIET.cps.find(c=>c>=td);
+  if(ncp){
+    const b=dBand(ncp), dl=dDiff(td,ncp);
+    const need=(st.a&&st.a.n>=3&&dl>0)?(st.a.avg-b.t)/(dl/7):null;
+    h+=`<div class="sc blue"><div class="h">Sonraki kontrol: ${fs(ncp)} · ${dl?dl+" gün":"bugün"}</div><div class="m">Hedef ${b.t.toFixed(1)} kg (${b.lo.toFixed(1)}–${b.hi.toFixed(1)})${need!=null?(need>0?` · bunun için haftada ${need.toFixed(2)} kg`:" · zaten hedefin altındasın"):""}</div></div>`;
+  }
+
+  // karar
+  const w=waistTrend(), g=strengthTrend();
+  h+=`<div class="weekh"><span><b>2 haftalık karar</b></span><span class="tag">Karar günü: ${fs(nextDecision())}</span></div>
+  <div class="sc ${dc.cls}"><div class="h">${esc(dc.h)}</div><div class="m">${esc(dc.m)}</div>
+  <div class="m" style="margin-top:6px">Bel: ${w?`${w.per2w>0?"+":""}${w.per2w.toFixed(1)} cm / 2 hafta`:"yetersiz veri"} · Güç: ${g?`${g.txt} (${g.up}↑ ${g.down}↓)`:"yetersiz veri"}</div></div>
+  <p class="sm">Değişikliği sadece karar gününde uygula; arada görünen öneri bilgi amaçlı. "−150 kcal" çıkarsa Ayarlar → Kalori düzeltmesi.</p>`;
+
+  // grafik
+  h+=`<div class="weekh"><span><b>Kilo</b></span></div><div class="ex">${lineSVG(logPts("kg"),"var(--amber)","kg")}</div>`;
+
+  // kontrol noktaları
+  h+=`<div class="weekh"><span><b>Kontrol noktaları</b></span></div><table class="rt"><tr><th>Tarih</th><th>Hedef</th><th>Aralık</th><th>Gerçek</th></tr>${DIET.cps.map(c=>{
+    const b=dBand(c); let r="–";
+    if(c<=td){ const a=kgAvg(c,7); if(a.n>=3){ const col=a.avg>b.hi?"var(--red)":a.avg<b.lo?"var(--blue)":"var(--green)"; r=`<b style="color:${col}">${a.avg.toFixed(1)}</b>`; } }
+    return `<tr><td>${fs(c)}</td><td>${b.t.toFixed(1)}</td><td>${b.lo.toFixed(1)}–${b.hi.toFixed(1)}</td><td>${r}</td></tr>`;
+  }).join("")}</table>`;
+
+  // fazlar
+  h+=`<div class="weekh"><span><b>Fazlar</b></span></div><table class="rt"><tr><th>Faz</th><th>Tarih</th><th>kcal</th><th>P/Y/K</th></tr>${DIET.phases.map(p=>`<tr style="${p===ph?"color:var(--amber)":""}"><td>${esc(p.name)}</td><td>${fs(p.from)} – ${fs(p.to)}</td><td>${p.kcal}</td><td>${p.p}/${p.f}/${p.c}</td></tr>`).join("")}</table>`;
+
+  // takviye (seçili gün)
+  const sp=e.sup||{}, nSup=SUPS.filter(([k])=>sp[k]).length;
+  h+=`<div class="weekh"><span><b>Takviyeler</b> · ${ld===td?"bugün":fs(ld)}</span><span class="tag">${nSup}/${SUPS.length}</span></div><div class="cbs">${SUPS.map(([k,l])=>`<label class="cb ${sp[k]?"on":""}" onclick="logsup('${ld}','${k}')"><span class="sq">${sp[k]?"✓":""}</span>${l}</label>`).join("")}</div>`;
+
+  // geçmiş kayıtlar
+  const dates=Object.keys(S.log||{}).filter(x=>{const r=S.log[x]; return (r.kg!==""&&r.kg!=null)||(r.waist!==""&&r.waist!=null)||(r.sup&&Object.values(r.sup).some(Boolean));}).sort().reverse();
+  h+=`<details style="margin-top:14px"><summary>Geçmiş kayıtlar (${dates.length}) — düzeltmek için dokun</summary><div style="margin-top:8px">${dates.map(x=>{ const r=S.log[x]; const sup=SUPS.filter(([k])=>r.sup&&r.sup[k]).map(([k,l])=>l.split(" ")[0]).join(" · ");
+    return `<div class="row" onclick="S.view.dd='${x}';save();render()"><div class="nm"><div class="t">${fmt(x)}${r.kg!==""&&r.kg!=null?` · <span style="color:var(--amber)">${r.kg} kg</span>`:""}${r.waist!==""&&r.waist!=null?` · <span style="color:var(--blue)">${r.waist} cm</span>`:""}</div><div class="d">${sup}</div></div><div class="arrow">›</div></div>`; }).join("")||`<p class="sm">Henüz kayıt yok.</p>`}</div></details>`;
+  return h+`</main>`;
+}
+function dietChart(){
+  const W=340,H=210,pL=30,pR=8,pT=10,pB=22, s=DIET.start, e=DIET.end;
+  const kp=logPts("kg").filter(p=>p.d>=dAdd(s,-14)&&p.d<=e);
+  const x0=kp.length&&kp[0].d<s?kp[0].d:s, span=dDiff(x0,e);
+  const X=d=>pL+dDiff(x0,d)/span*(W-pL-pR);
+  const samp=[]; for(let k=0;k<=dDiff(s,e);k+=2) samp.push(dAdd(s,k)); if(samp[samp.length-1]!==e) samp.push(e);
+  const bands=samp.map(d=>Object.assign({d},dBand(d)));
+  let yMin=Math.min(...bands.map(b=>b.lo),...kp.map(p=>p.v)), yMax=Math.max(...bands.map(b=>b.hi),...kp.map(p=>p.v));
+  yMin=Math.floor(yMin-0.5); yMax=Math.ceil(yMax+0.5);
+  const Y=v=>pT+(1-(v-yMin)/(yMax-yMin))*(H-pT-pB);
+  const P=(d,v)=>`${X(d).toFixed(1)},${Y(v).toFixed(1)}`;
+  const poly=bands.map(b=>P(b.d,b.hi)).concat(bands.slice().reverse().map(b=>P(b.d,b.lo))).join(" ");
+  const tl=bands.map((b,k)=>`${k?"L":"M"}${P(b.d,b.t)}`).join(" ");
+  const dots=kp.map(p=>`<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="1.8" style="fill:var(--mute)"/>`).join("");
+  const av=kp.map(p=>{ const a=kgAvg(p.d,7); return a.n>=2?{d:p.d,v:a.avg}:null; }).filter(Boolean);
+  const al=av.map((p,k)=>`${k?"L":"M"}${P(p.d,p.v)}`).join(" ");
+  const cps=DIET.cps.map(c=>`<circle cx="${X(c).toFixed(1)}" cy="${Y(dTarget(c)).toFixed(1)}" r="3" style="fill:var(--bg);stroke:var(--ink)" stroke-width="1.2"/>`).join("");
+  let grid=""; for(let v=Math.ceil(yMin/2)*2; v<=yMax; v+=2) grid+=`<line x1="${pL}" x2="${W-pR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width=".5"/><text x="${pL-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" style="fill:var(--mute)" text-anchor="end">${v}</text>`;
+  let ml=""; const m=dD(x0); m.setDate(1); m.setMonth(m.getMonth()+1);
+  while(iso(m)<=e){ const d=iso(m); ml+=`<line x1="${X(d).toFixed(1)}" x2="${X(d).toFixed(1)}" y1="${H-pB}" y2="${H-pB+3}" style="stroke:var(--line)"/><text x="${X(d).toFixed(1)}" y="${H-8}" font-size="9" style="fill:var(--mute)" text-anchor="middle">${m.toLocaleDateString("tr-TR",{month:"short"})}</text>`; m.setMonth(m.getMonth()+1); }
+  const td=today(), tdl=(td>=x0&&td<=e)?`<line x1="${X(td).toFixed(1)}" x2="${X(td).toFixed(1)}" y1="${pT}" y2="${H-pB}" style="stroke:var(--amber)" stroke-dasharray="2 3"/>`:"";
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}
+  <polygon points="${poly}" style="fill:rgba(63,182,106,.13)"/>
+  <path d="${tl}" fill="none" style="stroke:var(--green)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  ${tdl}${dots}${al?`<path d="${al}" fill="none" style="stroke:var(--amber)" stroke-width="2" stroke-linejoin="round"/>`:""}${cps}
+  <line x1="${pL}" y1="${H-pB}" x2="${W-pR}" y2="${H-pB}" style="stroke:var(--line)"/>${ml}</svg>
+  <p class="sm" style="margin-top:6px">Yeşil bant: kabul aralığı · kesikli: hedef · turuncu: 7 gün ort. · gri: günlük tartı · ○ kontrol noktası · dikey çizgi: bugün</p>`;
+}
+
+function settings(){
+  const c=S.cfg;
+  return `<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>Ayarlar</h1><button class="ib" onclick="M.open()">☰</button></div><main>
+  <div class="fld"><label>Kaç hafta listelensin</label><input type="number" value="${c.weeks}" onchange="cfg('weeks',Math.max(1,+this.value));render()">
+  <p class="sm">Tek gün (Full), hep aynı antrenman. Listede her hafta 4 antrenman gösterilir, gerçekte haftada 3-4 yaparsın. Intro/deload yok, düz devam. Tarihleri antrenman günü kendin girersin.</p>
+  <p class="sm" style="white-space:pre-line">${esc(LAYOUT)}</p></div>
+  <div class="fld"><label>Kilo artışı – bileşik (kg)</label><input type="number" step="0.5" value="${c.incC}" onchange="cfg('incC',+this.value)"></div>
+  <div class="fld"><label>Kilo artışı – izolasyon (kg)</label><input type="number" step="0.5" value="${c.incI}" onchange="cfg('incI',+this.value)"></div>
+  <div class="fld"><label>Isınma kilolarını yuvarla (kg)</label><input type="number" step="0.5" value="${c.round}" onchange="cfg('round',+this.value)"></div>
+  <p class="sm">JSON = tam yedek (içe aktarılabilir). CSV = Excel'de açmak için.</p><p class="sm">Öneri kuralı: bir hareketi üst tekrar sınırına ilk ulaştıktan sonra aynı kiloda 2 seans daha (toplam 3 seans) üstte kalırsan kilo artar; aksi halde aynı kilo (teknik bozulmasın diye). Öneri sadece yer tutucu olarak görünür, istediğin kiloyu girebilirsin.</p>
+
+  <div class="weekh"><span><b>Diyet</b></span></div>
+  <div class="fld"><label>Bel ölçüm günü</label><div class="days">${[1,2,3,4,5,6,0].map(k=>`<button class="${c.waistDay===k?"on":""}" onclick="cfg('waistDay',${k});render()">${WDS[k]}</button>`).join("")}</div></div>
+  <div class="fld"><label>Kalori düzeltmesi (kcal)</label><input type="number" step="50" value="${c.kcalAdj}" onchange="cfg('kcalAdj',+this.value||0);render()">
+  <p class="sm">2 haftalık karar "−150 kcal" derse buraya −150 yaz (ikinci kez derse −300). Fazın kalori ve karbonhidrat hedefine eklenir, protein ve yağ sabit kalır. Fazlar arasında da korunur, çünkü gerçek bakım kalorini düzeltir.</p></div>
+
+  <div class="fld"><label>Yedek</label><div style="display:flex;gap:8px"><button class="btn" onclick="exportJ()">Dışa aktar</button><button class="btn" onclick="$('#imp').click()">İçe aktar</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="csvSess()">Antrenman CSV</button><button class="btn" onclick="csvLog()">Günlük CSV</button><input id="imp" type="file" accept=".json" class="hid" onchange="importJ(this)"></div></div>
+  <div class="fld"><details><summary style="cursor:pointer;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Gelişmiş</summary><div style="margin-top:10px"><button class="btn" onclick="if(confirm('EN SON kaydın korunup 1. haftaya taşınsın, geri kalan antrenman geçmişi silinsin mi? Beslenme, kilo ve bel günlüğün korunur. Önce JSON yedek almanı öneririz.')){lastWeekToStart()}">Son haftayı başa taşı</button>
+  <p class="sm">Her gün tipi için en son yaptığın antrenman Hafta 1'e taşınır (kg, tekrar, tarih, süre), diğer seanslar silinir. Sonraki antrenmanlar Hafta 2'den devam eder ve öneriler bu kayıtlara göre çıkar.</p></div></details></div>
+  <div class="fld"><label>Sadece Antrenman Geçmişi</label><button class="btn" onclick="if(confirm('Sadece antrenman/set geçmişi silinsin mi? Beslenme, kilo ve bel günlüğün korunur.')){resetSessions()}">Antrenman geçmişini sıfırla</button>
+  <p class="sm">Program değiştiğinde (örn. yeni bir split'e geçince) eski egzersizlerin verisi yeni slotlarla yanlış eşleşmesin diye kullan. Önce Ayarlar'dan "Antrenman CSV" ile yedek almanı öneririz.</p></div>
+  <div class="fld"><button class="btn rd" onclick="if(confirm('Tüm veriler silinsin mi?')){localStorage.removeItem(KEY);S=load();ensureCfg();go('home')}">Her şeyi sıfırla</button></div>
+  </main>`;
+}
+
+/* ============ GÜNLÜK ============ */
+const SUPS=[["kre","Kreatin"],["omg","Omega-3"],["mul","Multivitamin"],["pro","Protein"],["sit","Sitrulin Malat"],["mag","Magnezyum"]];
+function logpage(){
+  S.log=S.log||{}; const d=S.view.ld||today(); const e=logent(d);
+  const box=(k,lbl,on,fn)=>`<label class="cb ${on?"on":""}" onclick="${fn}"><span class="sq">${on?"✓":""}</span>${lbl}</label>`;
+  let h=`<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>Günlük</h1><button class="ib" onclick="M.open()">☰</button></div><main>
+  <div class="fld"><label>Tarih</label><input type="date" value="${d}" onchange="S.view.ld=this.value;save();render()"></div>
+  <div class="fld"><label>Kilo (kg)</label><input type="number" inputmode="decimal" step="0.1" value="${esc(e.kg)}" onchange="logset('${d}','kg',this.value)"></div>
+  <div class="fld"><label>Bel ölçümü (cm) · ölçüm günü ${WD[S.cfg.waistDay]}</label><input type="number" inputmode="decimal" step="0.5" value="${esc(e.waist)}" onchange="logset('${d}','waist',this.value)">
+  <p class="sm">Belinin en kalın olduğu noktadan ölç — bu göbek deliği olmak zorunda değil, senin için alt karın bölgesi olabilir. Tek kural: <b>her hafta aynı noktadan</b> ölç. İlk ölçtüğünde o noktayı sabitle (ör. "göbek deliğinin 3-4 parmak altı" veya "kalça kemiğinin X cm üstü") ve her seferinde oradan ölç. Sabah aç karnına, tuvaletten sonra, ayakta, mezura yere paralel, karnını çekmeden, nefes verirken ölç.</p></div>
+`;
+  const dates=Object.keys(S.log).sort().reverse();
+  const wk=dates.filter(x=>S.log[x].kg!=="").slice(0,7).map(x=>parseFloat(S.log[x].kg)).filter(x=>!isNaN(x));
+  if(wk.length) h+=`<div class="hint" style="margin-top:12px"><span class="k">Son ${wk.length} ölçümün kilo ortalaması</span><b>${(wk.reduce((a,b)=>a+b,0)/wk.length).toFixed(1)} kg</b></div>`;
+  const waistDates=Object.keys(S.log).filter(x=>S.log[x].waist!==""&&S.log[x].waist!=null).sort();
+  if(waistDates.length){
+    const first=parseFloat(S.log[waistDates[0]].waist);
+    const last=parseFloat(S.log[waistDates[waistDates.length-1]].waist);
+    const delta=(last-first).toFixed(1);
+    h+=`<div class="hint"><span class="k">Bel çevresi (${fmt(waistDates[0])} → ${fmt(waistDates[waistDates.length-1])})</span><b>${last} cm</b> <span style="color:var(--mute)">(${delta>=0?"+":""}${delta} cm)</span></div>`;
+  }
+  h+=`<div class="weekh"><span><b>Kayıtlar</b></span></div>`;
+  for(const x of dates){ const r=S.log[x]; const sup=SUPS.filter(([k])=>r.sup&&r.sup[k]).map(([k,l])=>l.split(" ")[0]).join(" · ");
+    h+=`<div class="row" onclick="S.view.ld='${x}';save();render()"><div class="nm"><div class="t">${fmt(x)} ${r.kg!==""&&r.kg!=null?`· <span style="color:var(--amber)">${r.kg} kg</span>`:""}${r.waist!==""&&r.waist!=null?` · <span style="color:var(--blue)">${r.waist} cm</span>`:""}</div><div class="d">${sup||""}</div></div><div class="arrow">›</div></div>`; }
+  if(!dates.length) h+=`<p class="sm">Henüz kayıt yok.</p>`;
+  return h+`</main>`;
+}
+function logent(d){ S.log=S.log||{}; return S.log[d]||(S.log[d]={kg:"",waist:"",kcal:"",protein:"",carb:"",fat:"",antr:false,kardiyo:false,sup:{}}); }
+function logset(d,k,v){ logent(d)[k]=v; save(); render(); }
+function logsup(d,k){ const e=logent(d); e.sup=e.sup||{}; e.sup[k]=!e.sup[k]; save(); render(); }
+
+/* ============ KURALLAR ============ */
+function rules(){
+  const sec=(t,body)=>`<div class="weekh"><span><b>${t}</b></span></div><div class="ex">${body}</div>`;
+  const p=(t,last)=>`<p style="margin:0 0 ${last?0:6}px">${t}</p>`;
+  return `<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>Kurallar</h1><button class="ib" onclick="M.open()">☰</button></div><main>
+
+  ${sec("Antrenman Öncesi",
+   p("<b>Öğün:</b> 30-50 g basit karbonhidrat atıştırması. İstersen antrenman sırasında 30-50 g karbonhidratlı içecek (Gatorade, meyve suyu, dekstroz, maltodekstrin, cluster dextrin).")+
+   p("<b>Kafein:</b> antrenmandan 30-60 dk önce ~3 mg/kg (86,5 kg için ~260 mg ≈ 4 shot espresso). Akşam antrenmanında uyku bozulursa 3 shot'a in. 6 mg/kg (~520 mg) fazla, günlük 400 mg'ı geçme.")+
+   p("<b>Sitrulin malat (2:1):</b> antrenman günü 6-8 g, antrenmandan 40-60 dk önce suyla. Antrenman olmayan gün 3-4 g. Kafeinle birlikte alınabilir. Mide rahatsızlığı olursa dozu böl veya düşür.",1))}
+
+  ${sec("Bel Ölçümü",
+   p("En kalın noktadan ölç — göbek deliği zorunlu değil. Senin için alt karın bölgesiyse orası referans noktan.")+
+   p("Kritik kural: <b>her zaman aynı noktadan</b> ölç. İlk ölçtüğünde o noktayı not al ve her seferinde oradan ölç.")+
+   p("Haftada bir, Ayarlar'da seçtiğin günde (varsayılan Pazartesi). Sabah aç karnına, tuvaletten sonra, ayakta, mezura yere paralel, karın çekilmeden, nefes verirken. Tartıyı da günlük değil haftalık ortalamayla değerlendir: tuz, glikojen ve su tutması günlük 1-2 kg oynatabilir.",1))}
+  </main>`;
+}
+
+/* ============ İLERLEME ============ */
+function chartSVG(pts){
+  const W=320,H=180,padL=36,padR=10,padT=12,padB=22;
+  const ys=pts.map(p=>p.kg);
+  let yMin=Math.min(...ys), yMax=Math.max(...ys);
+  if(yMin===yMax){ yMin-=2.5; yMax+=2.5; }
+  const pad=(yMax-yMin)*0.15||1; yMin=Math.max(0,yMin-pad); yMax+=pad;
+  const n=pts.length;
+  const x=k=>padL+(n<=1?(W-padL-padR)/2:(k/(n-1))*(W-padL-padR));
+  const y=v=>padT+(1-(v-yMin)/(yMax-yMin))*(H-padT-padB);
+  const line=pts.map((p,k)=>`${k===0?"M":"L"}${x(k).toFixed(1)},${y(p.kg).toFixed(1)}`).join(" ");
+  const dots=pts.map((p,k)=>`<circle cx="${x(k).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="3.5" style="fill:var(--amber)"/>`).join("");
+  const step=n<=8?1:Math.ceil(n/8);
+  const xlabels=pts.map((p,k)=>(k%step===0||k===n-1)?`<text x="${x(k).toFixed(1)}" y="${H-6}" font-size="9" style="fill:var(--mute)" text-anchor="middle">${k+1}</text>`:"").join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+  <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" style="stroke:var(--line)"/>
+  <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" style="stroke:var(--line)"/>
+  <text x="${padL-4}" y="${(y(yMax)+3).toFixed(1)}" font-size="9" style="fill:var(--mute)" text-anchor="end">${yMax.toFixed(1)}</text>
+  <text x="${padL-4}" y="${(y(yMin)+3).toFixed(1)}" font-size="9" style="fill:var(--mute)" text-anchor="end">${yMin.toFixed(1)}</text>
+  <path d="${line}" fill="none" style="stroke:var(--amber)" stroke-width="2"/>
+  ${dots}
+  ${xlabels}
+  </svg>`;
+}
+function progress(){
+  const dayIdx = S.view.pDay ?? 0;
+  const D = DAYS[dayIdx];
+  const exIdx = Math.min(S.view.pEx ?? 0, D.ex.length-1);
+  const E = D.ex[exIdx];
+  const pts=[];
+  schedule().filter(s=>s.day===dayIdx).forEach(s=>{
+    const sess=S.sess[s.i]; const ed=sess&&sess.ex[E.n]; if(!ed) return;
+    const kg=ed.sets[0]&&ed.sets[0].kg; if(kg===""||kg==null) return;
+    const v=parseFloat(kg); if(isNaN(v)) return;
+    pts.push({session:s.i+1, kg:v, reps:ed.sets[0].reps});
+  });
+  const mode=S.view.pMode||"ex";
+  let h=`<div class="top"><button class="ib" onclick="go('home')">‹</button><h1>İlerleme</h1><button class="ib" onclick="M.open()">☰</button></div><main>
+  <div class="fld"><label>Grafik</label><select onchange="S.view.pMode=this.value;save();render()"><option value="ex" ${mode==="ex"?"selected":""}>Hareket ilerlemesi</option><option value="kg" ${mode==="kg"?"selected":""}>Vücut ağırlığı (kg)</option><option value="waist" ${mode==="waist"?"selected":""}>Bel ölçüsü (cm)</option></select></div>`;
+  if(mode!=="ex") return h+`<div class="fld">${lineSVG(logPts(mode),mode==="kg"?"var(--amber)":"#4aa3df",mode==="kg"?"kg":"cm")}</div></main>`;
+  h+=`
+  <div class="fld"><label>Antrenman Günü</label><select onchange="setProg('day',+this.value)">${DAYS.map((dd,ix)=>`<option value="${ix}" ${ix===dayIdx?"selected":""}>${esc(dd.name)}</option>`).join("")}</select></div>
+  <div class="fld"><label>Hareket</label><select onchange="setProg('ex',+this.value)">${D.ex.map((ee,ix)=>`<option value="${ix}" ${ix===exIdx?"selected":""}>${esc(ee.n)}</option>`).join("")}</select></div>`;
+  if(!pts.length){
+    h+=`<p class="sm">${esc(E.n)} için henüz kayıtlı set verisi yok. İlgili antrenman seansında S1 kilosunu girdikçe burada birikir.</p>`;
+  } else {
+    h+=`<div class="ex"><div class="num">${esc(E.n)} — S1 ağırlık (kg)</div>${chartSVG(pts)}</div>
+    <table class="rt"><tr><th>#</th><th>Antrenman</th><th>S1 Kg</th><th>S1 Tekrar</th></tr>
+    ${pts.map((p,k)=>`<tr><td>${k+1}</td><td>#${p.session}</td><td>${p.kg}</td><td>${esc(p.reps||"–")}</td></tr>`).join("")}
+    </table>`;
+  }
+  return h+`</main>`;
+}
+function setProg(k,v){ if(k==="day"){ S.view.pDay=v; S.view.pEx=0; } else { S.view.pEx=v; } save(); render(); }
+
+/* ============ ACTIONS ============ */
+function resetSessions(){ S.sess={}; save(); go('home'); }
+function lineSVG(pts,col,unit){
+  if(!pts.length) return `<p class="sm">Henüz veri yok.</p>`;
+  const W=320,H=150,padL=36,padR=10,padT=12,padB=22;
+  const t0=new Date(pts[0].d).getTime(), t1=new Date(pts[pts.length-1].d).getTime();
+  const ys=pts.map(p=>p.v); let yMin=Math.min(...ys), yMax=Math.max(...ys);
+  if(yMin===yMax){yMin-=1;yMax+=1;} const pad=(yMax-yMin)*.15; yMin-=pad; yMax+=pad;
+  const x=p=>padL+(t1===t0?(W-padL-padR)/2:((new Date(p.d).getTime()-t0)/(t1-t0))*(W-padL-padR));
+  const y=v=>padT+(1-(v-yMin)/(yMax-yMin))*(H-padT-padB);
+  const line=pts.map((p,k)=>`${k?"L":"M"}${x(p).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const dots=pts.length<=60?pts.map(p=>`<circle cx="${x(p).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3" style="fill:${col}"/>`).join(""):"";
+  const last=pts[pts.length-1], first=pts[0];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+  <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" style="stroke:var(--line)"/>
+  <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" style="stroke:var(--line)"/>
+  <text x="${padL-4}" y="${(y(yMax)+3).toFixed(1)}" font-size="9" style="fill:var(--mute)" text-anchor="end">${yMax.toFixed(1)}</text>
+  <text x="${padL-4}" y="${(y(yMin)+3).toFixed(1)}" font-size="9" style="fill:var(--mute)" text-anchor="end">${yMin.toFixed(1)}</text>
+  <text x="${padL}" y="${H-6}" font-size="9" style="fill:var(--mute)">${fmt(first.d)}</text>
+  <text x="${W-padR}" y="${H-6}" font-size="9" style="fill:var(--mute)" text-anchor="end">${fmt(last.d)}</text>
+  <path d="${line}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linejoin="round"/>${dots}</svg>
+  <p class="sm" style="margin-top:6px">Son: <b>${last.v} ${unit}</b>${pts.length>1?` · değişim: ${(last.v-first.v>0?"+":"")+(last.v-first.v).toFixed(1)} ${unit}`:""}</p>`;
+}
+const logPts=f=>Object.keys(S.log||{}).filter(d=>S.log[d][f]!==""&&S.log[d][f]!=null&&!isNaN(parseFloat(S.log[d][f]))).sort().map(d=>({d,v:parseFloat(S.log[d][f])}));
+function lastWeekToStart(){
+  const pick={};
+  for(const k of Object.keys(S.sess)){ const x=+k, d=S.sess[x]; if(!d) continue;
+    const has = d.done || Object.values(d.ex||{}).some(e=>(e.sets||[]).some(st=>st.kg!==""||st.reps!==""));
+    if(!has) continue; const day=x%DAYS.length; if(!(day in pick) || x>pick[day]) pick[day]=x; }
+  const ns={}; for(const day of Object.keys(pick)) ns[day]=S.sess[pick[day]];
+  S.sess=ns; save(); go('home'); }
+function setv(i,j,k,f,v){ exData(i,j,DAYS[i%DAYS.length].ex[j]).sets[k][f]=v; keep(); render(); }
+function startWorkout(i){ const s=sessData(i); s.start=Date.now(); s.durMin=null; save(); render(); }
+function toggleDone(i){ const s=sessData(i); s.done=!s.done; if(s.done){ if(!s.doneDate) s.doneDate=today(); if(s.start) s.durMin=Math.round((Date.now()-s.start)/60000); } else { s.doneDate=""; s.durMin=null; } save(); go('home'); }
+function resetSession(i){ delete S.sess[i]; save(); render(); }
+function cfg(k,v){ S.cfg[k]=v; save(); }
+function keep(){ S.view.scroll=window.scrollY; save(); }
+function dl(name,txt,type){ const b=new Blob([txt],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; a.click(); }
+function csvSess(){ const rows=[["Antrenman#","Hafta","Gün","Tarih","Tamamlandı","Egzersiz","Set","Kg","Tekrar/sn"]];
+  for(const s of schedule()){ const d=S.sess[s.i]; if(!d) continue; DAYS[s.day].ex.forEach((E,j)=>{ const e=d.ex[E.n]; if(!e) return; e.sets.forEach((st,k)=>{ if(st.kg===""&&st.reps==="") return; rows.push([s.i+1,s.week,DAYS[s.day].name,d.doneDate||"",d.done?"evet":"hayır",E.n,k+1,st.kg,st.reps]); }); }); }
+  dl("minmax-antrenman.csv","﻿"+rows.map(r=>r.join(";")).join("\n"),"text/csv"); }
+function csvLog(){ const rows=[["Tarih","Kilo","Bel","Kalori","Protein","Karbonhidrat","Yağ","Antrenman","Kardiyo",...SUPS.map(x=>x[1])]];
+  for(const d of Object.keys(S.log||{}).sort()){ const e=S.log[d]; rows.push([d,e.kg,e.waist,e.kcal,e.protein,e.carb,e.fat,e.antr?1:0,e.kardiyo?1:0,...SUPS.map(([k])=>e.sup&&e.sup[k]?1:0)]); }
+  dl("minmax-gunluk.csv","﻿"+rows.map(r=>r.join(";")).join("\n"),"text/csv"); }
+function exportJ(){ const b=new Blob([JSON.stringify(S)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="minmax-yedek.json"; a.click(); }
+function importJ(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ S=JSON.parse(r.result); ensureCfg(); save(); go('home'); }catch(e){ alert("Dosya okunamadı"); } }; r.readAsText(f); }
+
+/* ============ TIMER ============ */
+// endTime tabanlı: ekran kilitlenip setInterval durduğunda bile açılınca doğru kalan süreyi gösterir
+const T={endTime:0,total:0,pausedLeft:0,iv:null,run:false,ac:null,
+ start(sec,lbl){ this.total=sec; this.endTime=Date.now()+sec*1000; this.run=true; $("#tlbl").textContent=lbl||"Dinlenme"; $("#timer").classList.add("on"); $("#tm").classList.remove("fin"); $("#tpp").textContent="II"; this.tick(); clearInterval(this.iv); this.iv=setInterval(()=>this.tick(),1000); this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)()); },
+ get left(){ return this.run ? Math.max(0,Math.round((this.endTime-Date.now())/1000)) : this.pausedLeft; },
+ tick(){ const l=this.left; if(this.run&&l<=0){ this.done(); return; } const m=Math.floor(l/60), s=l%60; $("#tm").textContent=`${m}:${s<10?"0":""}${s}`; $("#tring").style.width=(this.total?l/this.total*100:0)+"%"; },
+ adj(d){ if(this.run) this.endTime+=d*1000; else this.pausedLeft=Math.max(0,this.pausedLeft+d); this.total=Math.max(this.total,this.left); this.tick(); },
+ toggle(){ if(this.run){ this.pausedLeft=this.left; this.run=false; } else { this.endTime=Date.now()+this.pausedLeft*1000; this.run=true; } $("#tpp").textContent=this.run?"II":"▶"; this.tick(); },
+ stop(){ clearInterval(this.iv); this.run=false; $("#timer").classList.remove("on"); },
+ done(){ clearInterval(this.iv); this.run=false; this.pausedLeft=0; $("#tm").classList.add("fin"); if(navigator.vibrate) navigator.vibrate([200,100,200]); this.beep(); setTimeout(()=>this.stop(),4000); },
+ beep(){ try{ const ac=this.ac; [0,.25,.5].forEach(t=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.3,ac.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.2); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.22); }); }catch(e){} }
+};
+// sekme/ekran tekrar görünür olunca sayacı hemen doğru değere çek (throttle edilmiş interval'ı beklemeden)
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && T.run) T.tick(); });
+render();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-
-<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
-</body></html>
+</body>
+</html>
